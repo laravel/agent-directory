@@ -1,0 +1,23 @@
+{
+    "$schema": "./schema/directory-v1.json",
+    "version": 1,
+    "categories": [
+        {
+            "slug": "planning",
+            "name": "Planning",
+            "description": "Agents that turn a goal into a sequence of steps you can act on.",
+            "position": 1
+        }
+    ],
+    "integrations": [
+        {
+            "slug": "slack",
+            "name": "Slack"
+        },
+        {
+            "slug": "telegram",
+            "name": "Telegram"
+        }
+    ],
+    "agents": []
+}
