@@ -2,35 +2,32 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Tools\GetWeather;
 use Laravel\Ai\Contracts\Agent;
-use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
-use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
-class MyAgent implements Agent, Conversational, HasTools, RemembersConversationsContract
+class WeatherAgent implements Agent, HasTools
 {
-    use Promptable, RemembersConversations;
+    use Promptable;
 
     /**
      * Get the instructions that the agent should follow.
      */
     public function instructions(): Stringable|string
     {
-        return view('instructions.my-agent');
+        return view('instructions.weather-agent');
     }
 
     /**
      * Get the tools available to the agent.
      *
-     * @return list<Agent|Tool|ProviderTool>
+     * @return list<Tool>
      */
     public function tools(): iterable
     {
-        return [
-            //
-        ]
+        return [new GetWeather];
     }
 }
