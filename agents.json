@@ -19,5 +19,24 @@
             "name": "Telegram"
         }
     ],
-    "agents": []
+    "agents": [
+        {
+            "slug": "weather",
+            "name": "Weather",
+            "category": "planning",
+            "tagline": "Ask it about any city's weather in Slack or Telegram — it answers with live conditions and forecasts from Open-Meteo.",
+            "description": "Weather is an example agent built on Laravel Agent Kit. Ask it about the current conditions or the coming days in any city, and it looks the place up, fetches live data from the Open-Meteo API, and answers in that city's local timezone — imperial units for United States cities, metric everywhere else.\n\nIt only reads the free Open-Meteo API: no API keys, and nothing is written or spent on your behalf.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/weather",
+            "integrations": [
+                "slack",
+                "telegram"
+            ],
+            "published_at": "2026-08-31",
+            "official": true
+        }
+    ]
 }
