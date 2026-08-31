@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "b9a6ad00d51b929227009856bd4752b0",
+    "content-hash": "f31dd720a76f4ae3551d771568259f43",
     "packages": [
         {
             "name": "aws/aws-crt-php",
@@ -62,16 +62,16 @@
         },
         {
             "name": "aws/aws-sdk-php",
-            "version": "3.394.3",
+            "version": "3.394.5",
             "source": {
                 "type": "git",
                 "url": "https://github.com/aws/aws-sdk-php.git",
-                "reference": "d015718cd1becf0be9f75a1e72a7401453de4f3c"
+                "reference": "12c80170a12c9e9e5d9057bff4d197979631624f"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/d015718cd1becf0be9f75a1e72a7401453de4f3c",
-                "reference": "d015718cd1becf0be9f75a1e72a7401453de4f3c",
+                "url": "https://api.github.com/repos/aws/aws-sdk-php/zipball/12c80170a12c9e9e5d9057bff4d197979631624f",
+                "reference": "12c80170a12c9e9e5d9057bff4d197979631624f",
                 "shasum": ""
             },
             "require": {
@@ -153,9 +153,9 @@
             "support": {
                 "forum": "https://github.com/aws/aws-sdk-php/discussions",
                 "issues": "https://github.com/aws/aws-sdk-php/issues",
-                "source": "https://github.com/aws/aws-sdk-php/tree/3.394.3"
+                "source": "https://github.com/aws/aws-sdk-php/tree/3.394.5"
             },
-            "time": "2026-08-28T18:18:55+00:00"
+            "time": "2026-08-31T22:10:11+00:00"
         },
         {
             "name": "brick/math",
@@ -1207,16 +1207,16 @@
         },
         {
             "name": "laravel/ai",
-            "version": "v0.10.3",
+            "version": "1.x-dev",
             "source": {
                 "type": "git",
                 "url": "https://github.com/laravel/ai.git",
-                "reference": "c3848aae389f45c605eefb0dda5bd5fa7df76eaa"
+                "reference": "f40f775409555fbfe287a2dac8ed0aa83e349943"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/ai/zipball/c3848aae389f45c605eefb0dda5bd5fa7df76eaa",
-                "reference": "c3848aae389f45c605eefb0dda5bd5fa7df76eaa",
+                "url": "https://api.github.com/repos/laravel/ai/zipball/f40f775409555fbfe287a2dac8ed0aa83e349943",
+                "reference": "f40f775409555fbfe287a2dac8ed0aa83e349943",
                 "shasum": ""
             },
             "require": {
@@ -1279,7 +1279,7 @@
                 "issues": "https://github.com/laravel/ai/issues",
                 "source": "https://github.com/laravel/ai"
             },
-            "time": "2026-08-06T13:39:04+00:00"
+            "time": "2026-08-31T14:54:29+00:00"
         },
         {
             "name": "laravel/converse",
@@ -8071,16 +8071,16 @@
         },
         {
             "name": "pestphp/pest-plugin-evals",
-            "version": "v5.0.2",
+            "version": "dev-1.x-support",
             "source": {
                 "type": "git",
                 "url": "https://github.com/pestphp/pest-plugin-evals.git",
-                "reference": "9a3c112d810327c50b9040983bf39481220e0093"
+                "reference": "2efd3644920cbcf92b8c2aaff2cc1533443fffa3"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/pestphp/pest-plugin-evals/zipball/9a3c112d810327c50b9040983bf39481220e0093",
-                "reference": "9a3c112d810327c50b9040983bf39481220e0093",
+                "url": "https://api.github.com/repos/pestphp/pest-plugin-evals/zipball/2efd3644920cbcf92b8c2aaff2cc1533443fffa3",
+                "reference": "2efd3644920cbcf92b8c2aaff2cc1533443fffa3",
                 "shasum": ""
             },
             "require": {
@@ -8089,11 +8089,10 @@
                 "php": "^8.4"
             },
             "conflict": {
-                "laravel/ai": "<0.10.2 || >=0.12.0",
                 "pestphp/pest": "<5.0.0"
             },
             "require-dev": {
-                "laravel/ai": "^0.10.2 || ^0.11.0",
+                "laravel/ai": "^1.0",
                 "laravel/framework": "^13.23.0",
                 "orchestra/testbench": "^11.1.0",
                 "pestphp/pest-dev-tools": "^5.0.0"
@@ -8142,7 +8141,7 @@
                 "unit"
             ],
             "support": {
-                "source": "https://github.com/pestphp/pest-plugin-evals/tree/v5.0.2"
+                "source": "https://github.com/pestphp/pest-plugin-evals/tree/1.x-support"
             },
             "funding": [
                 {
@@ -8158,7 +8157,7 @@
                     "type": "patreon"
                 }
             ],
-            "time": "2026-08-21T08:56:54+00:00"
+            "time": "2026-08-31T19:17:14+00:00"
         },
         {
             "name": "pestphp/pest-plugin-mutate",
@@ -10528,7 +10527,9 @@
     "aliases": [],
     "minimum-stability": "stable",
     "stability-flags": {
-        "laravel/converse": 20
+        "laravel/ai": 20,
+        "laravel/converse": 20,
+        "pestphp/pest-plugin-evals": 20
     },
     "prefer-stable": true,
     "prefer-lowest": false,
