@@ -2,18 +2,17 @@
 
 namespace App\Ai\Agents;
 
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
+
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasTools;
-use Laravel\Ai\Contracts\RemembersConversations as RemembersConversationsContract;
+use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
-use Laravel\Mcp\Facades\Mcp;
+use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
-class DailyDigestAgent implements Agent, Conversational, HasTools, RemembersConversationsContract
+class DailyDigestAgent implements Agent, Conversational, HasTools
 {
     use Promptable, RemembersConversations;
 
@@ -27,6 +26,8 @@ class DailyDigestAgent implements Agent, Conversational, HasTools, RemembersConv
 
     /**
      * Get the tools available to the agent.
+     *
+     * @return list<Agent|Tool|ProviderTool>
      */
     public function tools(): iterable
     {
