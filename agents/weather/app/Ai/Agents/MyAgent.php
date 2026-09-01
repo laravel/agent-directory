@@ -7,6 +7,7 @@ use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
 class MyAgent implements Agent, HasTools
@@ -24,10 +25,12 @@ class MyAgent implements Agent, HasTools
     /**
      * Get the tools available to the agent.
      *
-     * @return list<Tool>
+     * @return list<Agent|Tool|ProviderTool>
      */
     public function tools(): iterable
     {
-        return [new GetWeather];
+        return [
+            new GetWeather,
+        ];
     }
 }
