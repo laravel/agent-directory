@@ -9,7 +9,7 @@ use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 use Stringable;
 
-class WeatherAgent implements Agent, HasTools
+class MyAgent implements Agent, HasTools
 {
     use Promptable;
 
@@ -18,7 +18,7 @@ class WeatherAgent implements Agent, HasTools
      */
     public function instructions(): Stringable|string
     {
-        return view('instructions.weather-agent');
+        return view('instructions.my-agent');
     }
 
     /**
