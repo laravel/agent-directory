@@ -2,7 +2,6 @@
 
 namespace App\Ai\Agents;
 
-
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
@@ -10,6 +9,7 @@ use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 use Laravel\Ai\Providers\Tools\ProviderTool;
+use Laravel\Mcp\Facades\Mcp;
 use Stringable;
 
 class DailyDigestAgent implements Agent, Conversational, HasTools
@@ -31,12 +31,6 @@ class DailyDigestAgent implements Agent, Conversational, HasTools
      */
     public function tools(): iterable
     {
-        return [
-            ...Cache::remember(
-                'linear-mcp-tools',
-                now()->addDay(),
-                fn (): Collection => Mcp::client('linear')->tools(),
-            ),
-        ];
+        return Mcp::client('linear')->tools();
     }
 }
