@@ -8,9 +8,9 @@ use Laravel\Mcp\Facades\Mcp;
 Mcp::registerClient('linear', fn (): Client => Client::web(config('services.linear.mcp_url'))
     ->withToken(fn (): string => config('services.linear.token')));
 
-Converse::agent('larabot', DailyDigestAgent::class)
+Converse::agent('daily-digest', DailyDigestAgent::class)
     ->connection('slack')
     ->subscribeMentions()
     ->schedule('Post the daily digest for the last day. Cover the ten Linear projects with the most recent activity, skipping any that did not move.')
-    ->in('slack', 'C0BS5AAJASF')
+    ->in('slack', '#feedback')
     ->dailyAt('09:00');
