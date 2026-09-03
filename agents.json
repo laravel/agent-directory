@@ -7,6 +7,18 @@
             "name": "Planning",
             "description": "Agents that turn a goal into a sequence of steps you can act on.",
             "position": 1
+        },
+        {
+            "slug": "reporting",
+            "name": "Reporting",
+            "description": "Agents that read your tools and report what changed.",
+            "position": 2
+        },
+        {
+            "slug": "marketing",
+            "name": "Marketing",
+            "description": "Agents that draft and coordinate marketing work.",
+            "position": 3
         }
     ],
     "integrations": [
@@ -49,6 +61,40 @@
                 "handle": "laravel"
             },
             "repository": "https://github.com/laravel/agent-directory/tree/production/agents/counsellor",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
+        },
+        {
+            "slug": "daily-digest",
+            "name": "Daily Digest",
+            "category": "reporting",
+            "tagline": "Posts a daily Slack digest of what actually moved in your Linear projects — and stays quiet about what didn't.",
+            "description": "Daily Digest reads your Linear workspace over MCP and reports what changed. Every morning at 09:00 it posts to Slack covering the ten projects with the most recent activity, skipping any that did not move, and you can also mention it in a thread to ask about a specific project and window.\n\nEach project gets at most eight lines: where it stands, what shipped, what started, and what went blocked or overdue. Issues are named by identifier only, people are never named, and long lists are rolled up rather than enumerated. Empty headings are dropped instead of padded with \"none\".\n\nIt only reads Linear: nothing is created, updated, or commented on unless you explicitly ask for it in the thread.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/daily-diget",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
+        },
+        {
+            "slug": "marketing-team",
+            "name": "Marketing Team",
+            "category": "marketing",
+            "tagline": "A marketing lead in Slack that briefs five specialists — positioning, content, social, SEO and email — and relays their work.",
+            "description": "Marketing Team is a lead agent with five specialists behind it, each available as a tool: a product marketer for positioning and messaging, a content marketer for blog posts and landing pages, a social media coordinator for X, LinkedIn, Threads, Bluesky and Mastodon, an SEO specialist for audits and keyword clusters, and an email specialist for campaigns.\n\nMention it in Slack and it reads your \"Brand Context\" page in Notion, picks the specialist the request needs, writes a self-contained brief, and relays the result as a link plus a two-line summary. Deliverables land in Notion, Typefully and Resend over MCP; a service without a token is skipped and the draft comes back as text instead.\n\nDrafting is the default. It sends an email, publishes or schedules a post, or deletes anything only when you asked for it in that thread.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/marketing-bot",
             "integrations": [
                 "slack"
             ],
