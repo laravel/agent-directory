@@ -16,7 +16,7 @@ Mcp::registerClient('github-write', fn (): Client => $github());
 Converse::agent('github-maintainer', GitHubMaintainerAgent::class)
     ->connection('slack')
     ->subscribeMentions()
-    ->schedule('Sweep the open pull requests and audit the ones pushed to in the last hour.', 'audit-sweep')
+    ->schedule('Sweep the open pull requests and audit the ones pushed to in the last hour.')
     ->in('slack', config('services.github.review_channel'))
     ->weekdays()
     ->hourlyAt(15);
