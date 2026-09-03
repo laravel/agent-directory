@@ -2,6 +2,7 @@
 
 namespace App\Ai\Agents;
 
+use App\Ai\Tools\ConsultCouncil;
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
@@ -11,7 +12,7 @@ use Laravel\Ai\Promptable;
 use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
-class MyAgent implements Agent, HasTools, Conversational
+class MyAgent implements Agent, Conversational, HasTools
 {
     use Promptable, RemembersConversations;
 
@@ -31,7 +32,7 @@ class MyAgent implements Agent, HasTools, Conversational
     public function tools(): iterable
     {
         return [
-            //
+            new ConsultCouncil,
         ];
     }
 }

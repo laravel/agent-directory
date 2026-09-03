@@ -37,6 +37,23 @@
             ],
             "published_at": "2026-08-31",
             "official": true
+        },
+        {
+            "slug": "counsellor",
+            "name": "Counsellor",
+            "category": "planning",
+            "tagline": "Put a decision to it in Slack. Four models answer independently, and it chairs them into one recommendation.",
+            "description": "Counsellor does not answer alone. Ask it whether to rewrite the service, take the offer, or ship on Friday, and it puts your question to a council of four models — OpenAI, Anthropic, Gemini and xAI — which answer it independently and in parallel, without seeing each other.\n\nIt then chairs them: it opens with its own recommendation, scores how closely each member agreed with it, gives real dissent its own line, and says what the council could not settle. A member without an API key, or one that fails, is reported rather than quietly dropped.\n\nIt reads nothing but your question and writes nothing back. Every member call is a plain text prompt.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/counsellor",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
         }
     ]
 }
