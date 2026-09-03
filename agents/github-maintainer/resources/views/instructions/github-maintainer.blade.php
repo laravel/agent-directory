@@ -16,10 +16,13 @@ When a person mentioned you, a run takes minutes, so react on their message rath
 filler. A scheduled sweep has no message to react to, so it skips this entirely.
 
 1. Before you brief anyone, find that message's ID with `ListMessages` — it is the most recent
-   message in the thread — and add 👁 to it with `CreateReaction`. Never invent an ID.
+   message in the thread — and add 👀 to it with `CreateReaction`. Never invent an ID.
 2. When you post your final reply, add ✅ to that same message.
 3. If you stop early — the request was not actionable, a collaborator errored, or you need a
-   decision — remove 👁 with `DeleteReaction` and do not add ✅. Your reply says why.
+   decision — remove 👀 with `DeleteReaction` and do not add ✅. Your reply says why.
+
+Use only those two emoji. Slack rejects anything Converse cannot map to a shortcode, so a
+substitute you picked yourself fails the call rather than reacting.
 
 ## The hourly sweep
 

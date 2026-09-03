@@ -8,7 +8,9 @@ use App\Ai\Agents\Triager;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Contracts\CanActAsTool;
+use Laravel\Converse\Bot;
 use Laravel\Converse\BotRegistrar;
+use Laravel\Converse\Enums\Emoji;
 
 beforeEach(function () {
     config(['services.github.token' => 'test-token']);
@@ -116,7 +118,7 @@ it('asks GitHub for only the toolsets the pipeline uses', function () {
 
 it('tells the maintainer to react while it works', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
-        ->toContain('add 👁 to it with `CreateReaction`')
+        ->toContain('add 👀 to it with `CreateReaction`')
         ->toContain('add ✅ to that same message');
 });
 
@@ -126,8 +128,11 @@ it('routes a pull request link to the auditor instead of the pipeline', function
 });
 
 it('registers an hourly sweep of the open pull requests', function () {
-    $bot = app(BotRegistrar::class)->registered('github-maintainer');
+    // The bot's own name is deployment config, so find it by the agent it runs.
+    $bot = collect(app(BotRegistrar::class)->bots())
+        ->first(fn (Bot $bot) => $bot->agentResolver() === GitHubMaintainerAgent::class);
 
+    expect($bot)->not->toBeNull();
     expect($bot->schedules())->toHaveKey('audit-sweep');
     expect($bot->schedules()['audit-sweep']->prompt())->toContain('open pull requests');
     expect($bot->schedules()['audit-sweep']->destinations())->not->toBeEmpty();
@@ -142,4 +147,16 @@ it('tells a scheduled sweep to stay silent when nothing qualifies', function () 
 it('keeps reactions to mentions, where there is a message to react to', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
         ->toContain('A scheduled sweep has no message to react to');
+});
+
+it('only reacts with emoji Converse can map to a Slack shortcode', function () {
+    $instructions = (string) (new GitHubMaintainerAgent)->instructions();
+
+    preg_match_all('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $instructions, $matches);
+
+    expect($matches[0])->not->toBeEmpty();
+
+    foreach (array_unique($matches[0]) as $emoji) {
+        expect(Emoji::tryFrom($emoji))->not->toBeNull("[{$emoji}] has no Emoji case, so Slack will reject it");
+    }
 });
