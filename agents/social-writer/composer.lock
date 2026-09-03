@@ -1287,12 +1287,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:laravel/converse.git",
-                "reference": "08d6381a8fc880480933cb39a8a7313a4a965579"
+                "reference": "3a092c08ce55c31d01cd5fda9632347a3500587c"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/converse/zipball/08d6381a8fc880480933cb39a8a7313a4a965579",
-                "reference": "08d6381a8fc880480933cb39a8a7313a4a965579",
+                "url": "https://api.github.com/repos/laravel/converse/zipball/3a092c08ce55c31d01cd5fda9632347a3500587c",
+                "reference": "3a092c08ce55c31d01cd5fda9632347a3500587c",
                 "shasum": ""
             },
             "require": {
@@ -1311,7 +1311,7 @@
                 "symfony/mime": "^7.4.0 || ^8.1.6"
             },
             "require-dev": {
-                "larastan/larastan": "^3.10",
+                "larastan/larastan": "^3.11",
                 "laravel/ai": "1.x-dev",
                 "laravel/mcp": "^0.9.4",
                 "laravel/pint": "^1.30.5",
@@ -1323,7 +1323,7 @@
                 "pestphp/pest-plugin-rector": "^5.0.4",
                 "pestphp/pest-plugin-type-coverage": "^5.0.2",
                 "phpstan/extension-installer": "^1.4.3",
-                "rector/rector": "^2.6.5"
+                "rector/rector": "^2.6.6"
             },
             "suggest": {
                 "laravel/ai": "Required to attach AI agents and agent tools to a bot (1.x-dev)."
@@ -1382,7 +1382,7 @@
                     "pest --type-coverage --min=100"
                 ],
                 "test:unit": [
-                    "pest --parallel --coverage --min=97.7"
+                    "pest --parallel --coverage --min=98.0"
                 ],
                 "test": [
                     "@test:lint",
@@ -1422,7 +1422,7 @@
                 "issues": "https://github.com/laravel/converse/issues",
                 "source": "https://github.com/laravel/converse"
             },
-            "time": "2026-09-03T08:59:48+00:00"
+            "time": "2026-09-03T13:29:10+00:00"
         },
         {
             "name": "laravel/framework",

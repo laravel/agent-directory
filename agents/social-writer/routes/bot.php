@@ -9,5 +9,4 @@ Mcp::registerClient('typefully', fn (): Client => Client::web(config('services.t
     ->withToken(fn (): string => config('services.typefully.token')));
 
 Converse::agent('nuno_ai', SocialWriterAgent::class)
-    ->connection('slack')
-    ->subscribeMentions();
+    ->connection('slack');

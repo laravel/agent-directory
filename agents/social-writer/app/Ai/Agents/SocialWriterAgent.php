@@ -2,7 +2,6 @@
 
 namespace App\Ai\Agents;
 
-use Illuminate\Support\Facades\Cache;
 use Laravel\Ai\Attributes\MaxSteps;
 use Laravel\Ai\Attributes\Timeout;
 use Laravel\Ai\Attributes\UseSmartestModel;
@@ -14,7 +13,6 @@ use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
 use Laravel\Mcp\Facades\Mcp;
 use Stringable;
-use Throwable;
 
 #[UseSmartestModel]
 #[MaxSteps(20)]
@@ -54,16 +52,10 @@ class SocialWriterAgent implements Agent, Conversational, HasTools
      */
     protected static function accounts(): array
     {
-        return Cache::remember('typefully.social-sets', now()->addHour(), function (): array {
-            try {
-                $result = Mcp::client('typefully')->callTool('list_social_sets');
-            } catch (Throwable) {
-                return [];
-            }
+        $result = Mcp::client('typefully')->callTool('list_social_sets');
 
-            return collect($result->structuredContent['results'] ?? [])
-                ->pluck('username', 'id')
-                ->all();
-        });
+        return collect($result->structuredContent['results'] ?? [])
+            ->pluck('username', 'id')
+            ->all();
     }
 }
