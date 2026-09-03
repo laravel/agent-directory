@@ -3,7 +3,7 @@
 How a Laravel agent gets tools from a third-party service — and why nothing in the
 framework currently knows what that means.
 
-Verified against installed source in `agents/daily-diget/vendor`
+Verified against installed source in `agents/daily-digest/vendor`
 (`laravel/mcp`, `laravel/ai` 0.10.3).
 
 ---

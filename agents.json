@@ -77,7 +77,7 @@
                 "name": "Laravel",
                 "handle": "laravel"
             },
-            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/daily-diget",
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/daily-digest",
             "integrations": [
                 "slack"
             ],
