@@ -19,6 +19,12 @@
             "name": "Marketing",
             "description": "Agents that draft and coordinate marketing work.",
             "position": 3
+        },
+        {
+            "slug": "engineering",
+            "name": "Engineering",
+            "description": "Agents that read, plan, and change code alongside you.",
+            "position": 4
         }
     ],
     "integrations": [
@@ -112,6 +118,40 @@
                 "handle": "laravel"
             },
             "repository": "https://github.com/laravel/agent-directory/tree/production/agents/social-writer",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
+        },
+        {
+            "slug": "slack-agent",
+            "name": "Slack Agent",
+            "category": "planning",
+            "tagline": "A starter Slack bot: chat with it, run /poll votes with live tallies, and react with :eyes: for a thread summary.",
+            "description": "Slack Agent is the smallest useful Slack bot on Laravel Agent Kit, and a worked example of pairing a Converse AI agent with a plain handler class. Mention it or message it directly and the agent replies, following any thread it is mentioned in.\n\nThe handler takes the deterministic work. /poll posts a card with one button per option and updates the tally in place as people vote, and reacting to any message with :eyes: asks the agent for a three-bullet summary of the thread.\n\nIt posts only in the threads it is asked to, keeps poll state in thread meta, and calls no external services besides your AI provider.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/slack-agent",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
+        },
+        {
+            "slug": "github-maintainer",
+            "name": "GitHub Maintainer",
+            "category": "engineering",
+            "tagline": "Sweeps your open pull requests every hour and reviews them in Slack — or mention it with an issue and it plans and builds the fix.",
+            "description": "GitHub Maintainer is a maintainer in Slack with four collaborators behind it, each a sub-agent with its own tools: a triager that sorts a request into a type, a priority, a complexity and a verdict on whether it is actionable at all; a planner that reads the repository and returns a plan with acceptance criteria; a contributor that works that plan on a branch and opens a draft pull request; and an auditor that reads only the diff, the CI result and the criteria, never the contributor's account of its own work.\n\nIt starts two ways. On a schedule it sweeps the open pull requests every hour on weekdays, audits the ones pushed to since the last pass, and posts one summary line per pull request — skipping drafts, skipping anything unchanged, and staying silent when nothing moved. A sweep only reads and reports; it comments on nothing. Mention it instead and you drive it directly: paste a task in plain language or link an issue and it runs the whole pipeline, or paste a pull request and it goes straight to the auditor rather than building the same work twice. A request the triager finds unactionable stops there and comes back as a question. It reacts 👁 while it works and ✅ when it is done, and what each run learns goes into the repository's AGENT.md.\n\nIt reads and writes your repository over GitHub's MCP server, and only the contributor gets a writable connection — the other three are held to GitHub's read-only tools by the server itself. It cannot run your test suite: CI on the pull request is the gate. Every change lands as a draft pull request on a branch of its own. Merging, closing an issue and releasing stay with you.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/github-maintainer",
             "integrations": [
                 "slack"
             ],
