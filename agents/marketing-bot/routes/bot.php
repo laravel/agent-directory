@@ -15,5 +15,4 @@ Mcp::registerClient('resend', fn (): Client => Client::web(config('services.rese
     ->withToken(fn (): string => config('services.resend.token')));
 
 Converse::agent('marketing-team', MarketingTeamAgent::class)
-    ->connection('slack')
-    ->subscribeMentions();
+    ->connection('slack');
