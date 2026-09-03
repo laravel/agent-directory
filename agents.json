@@ -100,6 +100,23 @@
             ],
             "published_at": "2026-09-03",
             "official": true
+        },
+        {
+            "slug": "slack-agent",
+            "name": "Slack Agent",
+            "category": "planning",
+            "tagline": "A starter Slack bot: chat with it, run /poll votes with live tallies, and react with :eyes: for a thread summary.",
+            "description": "Slack Agent is the smallest useful Slack bot on Laravel Agent Kit, and a worked example of pairing a Converse AI agent with a plain handler class. Mention it or message it directly and the agent replies, following any thread it is mentioned in.\n\nThe handler takes the deterministic work. /poll posts a card with one button per option and updates the tally in place as people vote, and reacting to any message with :eyes: asks the agent for a three-bullet summary of the thread.\n\nIt posts only in the threads it is asked to, keeps poll state in thread meta, and calls no external services besides your AI provider.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/slack-agent",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
         }
     ]
 }
