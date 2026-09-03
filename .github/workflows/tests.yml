@@ -28,3 +28,13 @@ jobs:
 
       - name: Validate the manifest
         run: composer test
+
+  deploy:
+    name: deploy
+    needs: manifest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/production'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Trigger the Laravel Cloud deployment
+        run: curl --fail --silent --show-error -X POST https://cloud.laravel.com/deploy/a2a2bb9e-fbcb-4b14-ae48-4a427665f575/jLcDucjYN2sG88Yk
