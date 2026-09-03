@@ -119,7 +119,7 @@ it('asks GitHub for only the toolsets the pipeline uses', function () {
 it('tells the maintainer to react while it works', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
         ->toContain('add 👀 to it with `CreateReaction`')
-        ->toContain('add ✅ to that same message');
+        ->toContain('add ✅ in its place');
 });
 
 it('routes a pull request link to the auditor instead of the pipeline', function () {
@@ -133,9 +133,13 @@ it('registers an hourly sweep of the open pull requests', function () {
         ->first(fn (Bot $bot) => $bot->agentResolver() === GitHubMaintainerAgent::class);
 
     expect($bot)->not->toBeNull();
-    expect($bot->schedules())->toHaveKey('audit-sweep');
-    expect($bot->schedules()['audit-sweep']->prompt())->toContain('open pull requests');
-    expect($bot->schedules()['audit-sweep']->destinations())->not->toBeEmpty();
+
+    // The schedule's own name is deployment config; assert what it does instead.
+    $sweep = collect($bot->schedules());
+
+    expect($sweep)->toHaveCount(1);
+    expect($sweep->sole()->prompt())->toContain('open pull requests');
+    expect($sweep->sole()->destinations())->not->toBeEmpty();
 });
 
 it('tells a scheduled sweep to stay silent when nothing qualifies', function () {
