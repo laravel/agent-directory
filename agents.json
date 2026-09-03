@@ -100,6 +100,23 @@
             ],
             "published_at": "2026-09-03",
             "official": true
+        },
+        {
+            "slug": "social-writer",
+            "name": "Social Writer",
+            "category": "marketing",
+            "tagline": "Give it an angle in Slack. It drafts posts for X, LinkedIn, Threads, Bluesky and Mastodon in Typefully and keeps the queue in order.",
+            "description": "Social Writer turns a line in Slack into short-form posts. It writes one Typefully draft per platform — X, LinkedIn, Threads, Bluesky and Mastodon — tuned to each rather than the same text pasted five times, and defaults to X, LinkedIn and Bluesky when you do not name any.\n\nIt also keeps the publishing queue: what goes out this week, what has no slot yet, and what collides. Queue items are reported exactly as Typefully returned them, by title and slot.\n\nDrafting is the default. It schedules, reorders, publishes, or deletes only when you ask for it in that thread.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/social-writer",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-09-03",
+            "official": true
         }
     ]
 }
