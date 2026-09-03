@@ -2,6 +2,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/composer.lock
 .env
 .env.backup
 .env.production

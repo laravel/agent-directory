@@ -2,6 +2,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/composer.lock
 .env
 .env.backup
 .env.production
@@ -33,4 +34,3 @@ CLAUDE.md
 boost.json
 opencode.json
 opencode.jsonc
-composer.lock
