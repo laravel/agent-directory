@@ -1287,12 +1287,12 @@
             "source": {
                 "type": "git",
                 "url": "git@github.com:laravel/converse.git",
-                "reference": "c41f8eea6243155169d02886201ad4cf583d4f62"
+                "reference": "50c272c0ff8758010ac618cd91f4cd38acc4e548"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/laravel/converse/zipball/c41f8eea6243155169d02886201ad4cf583d4f62",
-                "reference": "c41f8eea6243155169d02886201ad4cf583d4f62",
+                "url": "https://api.github.com/repos/laravel/converse/zipball/50c272c0ff8758010ac618cd91f4cd38acc4e548",
+                "reference": "50c272c0ff8758010ac618cd91f4cd38acc4e548",
                 "shasum": ""
             },
             "require": {
@@ -1422,7 +1422,7 @@
                 "issues": "https://github.com/laravel/converse/issues",
                 "source": "https://github.com/laravel/converse"
             },
-            "time": "2026-09-02T12:03:40+00:00"
+            "time": "2026-09-03T08:26:30+00:00"
         },
         {
             "name": "laravel/framework",
