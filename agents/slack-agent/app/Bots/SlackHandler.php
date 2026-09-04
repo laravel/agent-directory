@@ -15,7 +15,6 @@ use Laravel\Converse\Contracts\HandlesCommands;
 use Laravel\Converse\Contracts\HandlesReactions;
 use Laravel\Converse\Enums\Emoji;
 use Laravel\Converse\Markdown;
-use Laravel\Converse\SentMessage;
 
 class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
 {
@@ -64,7 +63,7 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
 
         $thread->putMeta("poll:{$action->messageId()}", $poll);
 
-        (new SentMessage($thread, (string) $action->messageId()))->edit($this->card($poll));
+        $thread->edit((string) $action->messageId(), $this->card($poll));
     }
 
     /**
