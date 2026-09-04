@@ -1,31 +1,56 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Social Writer
 
-<p align="center">
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/dt/laravel/agent-kit" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/v/laravel/agent-kit" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/l/laravel/agent-kit" alt="License"></a>
-</p>
+A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit) that turns a line in Slack into short-form posts, drafted in [Typefully](https://typefully.com) over MCP, and keeps the publishing queue in order.
 
-## Getting Started
+## What it does
 
-Create a new agent application via Composer:
+- **Drafting.** Give it an angle and it writes one Typefully draft per platform — X, LinkedIn, Threads, Bluesky and Mastodon — tuned to each rather than the same text pasted five times. It defaults to X, LinkedIn and Bluesky when you name no platforms.
+- **The queue.** Ask what goes out this week, what has no slot yet, or what collides. Queue items come back exactly as Typefully returned them, by title and slot, in the account's own timezone.
 
-```bash
-composer create-project laravel/agent-kit my-agent --repository='{"type":"vcs","url":"https://github.com/laravel/agent-kit"}' --stability=dev
+Drafting is the default. It schedules, reorders, publishes, or deletes only when you ask for it in that thread.
+
+## How it is wired
+
+`routes/bot.php` registers the Typefully MCP client and one agent:
+
+```php
+Mcp::registerClient('typefully', fn (): Client => Client::web(config('services.typefully.mcp_url'))
+    ->withToken(fn (): string => config('services.typefully.token')));
+
+Converse::agent('social-writer', SocialWriterAgent::class)
+    ->connection('slack');
 ```
 
-## Contributing
+- `app/Ai/Agents/SocialWriterAgent.php` takes its toolset from `Mcp::client('typefully')->tools()`. Before building the prompt it calls `list_social_sets` and passes the accounts the key can reach into the instructions, so the agent is told its `social_set_id` rather than left to look one up.
+- `resources/views/instructions/social-writer.blade.php` holds the per-platform voice, the exact `create_draft` payload shape, the queue rules, and the publishing guardrails. It branches on whether the key reaches one account, several, or none.
 
-Thank you for considering contributing to Agent Kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Setup
 
-## Code of Conduct
+```bash
+composer setup
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Then fill in `.env`:
 
-## Security Vulnerabilities
+```dotenv
+OPENAI_API_KEY=        # the default provider in config/ai.php
 
-If you discover a security vulnerability within Agent Kit, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+TYPEFULLY_API_KEY=
 
-## License
+SLACK_BOT_TOKEN=
+SLACK_WEBHOOK_SECRET=
+```
 
-Agent Kit is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Point your Slack app's Event Subscriptions at `https://your-app/converse/social-writer/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```
+
+The agent eval in `tests/Evals` runs only when an AI provider key is present.

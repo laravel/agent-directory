@@ -1,31 +1,52 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Weather
 
-<p align="center">
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/dt/laravel/agent-kit" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/v/laravel/agent-kit" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/l/laravel/agent-kit" alt="License"></a>
-</p>
+An example agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit) that answers weather questions in Slack and Telegram from live [Open-Meteo](https://open-meteo.com) data. No API key, nothing written or spent on your behalf.
 
-## Getting Started
+## What it does
 
-Create a new agent application via Composer:
+Ask it about a city — "what's it like in Lisbon?", "will it rain in Austin this week?" — and it geocodes the place, fetches current conditions and up to seven days of forecast, and answers in that city's local timezone. Imperial units for United States cities, metric everywhere else.
 
-```bash
-composer create-project laravel/agent-kit my-agent --repository='{"type":"vcs","url":"https://github.com/laravel/agent-kit"}' --stability=dev
+## How it is wired
+
+`routes/bot.php` registers one agent on two connections:
+
+```php
+Converse::agent('weather', MyAgent::class)
+    ->connection('slack', 'telegram');
 ```
 
-## Contributing
+- `app/Ai/Agents/MyAgent.php` is the agent; its instructions live in `resources/views/instructions/my-agent.blade.php` and forbid answering from memory.
+- `app/Ai/Tools/GetWeather.php` is the only tool. It calls Open-Meteo's geocoding and forecast endpoints, maps WMO weather codes to plain conditions, and returns JSON. An unknown city or an unreachable API comes back as an instruction to say so rather than guess.
 
-Thank you for considering contributing to Agent Kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Setup
 
-## Code of Conduct
+```bash
+composer setup
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Then fill in `.env`:
 
-## Security Vulnerabilities
+```dotenv
+OPENAI_API_KEY=        # the default provider in config/ai.php
 
-If you discover a security vulnerability within Agent Kit, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+SLACK_BOT_TOKEN=
+SLACK_WEBHOOK_SECRET=
 
-## License
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_BOT_USERNAME=
+TELEGRAM_WEBHOOK_SECRET=
+```
 
-Agent Kit is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Point your Slack app's Event Subscriptions at `https://your-app/converse/weather/slack` and your Telegram webhook at `https://your-app/converse/weather/telegram`. Either connection alone is enough — leave the other's variables blank. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```
+
+The agent eval in `tests/Evals` runs only when an AI provider key is present.

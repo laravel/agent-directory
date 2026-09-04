@@ -1,31 +1,59 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Daily Digest
 
-<p align="center">
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/dt/laravel/agent-kit" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/v/laravel/agent-kit" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/l/laravel/agent-kit" alt="License"></a>
-</p>
+A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit) that reads your Linear workspace over MCP and reports what actually moved — and stays quiet about what didn't.
 
-## Getting Started
+## What it does
 
-Create a new agent application via Composer:
+- **The 09:00 digest.** Every morning it posts to `#feedback` covering the ten Linear projects with the most recent activity, skipping any that did not move.
+- **On demand.** Mention it in a thread and ask about a specific project and window. If you name neither, it asks before reading anything.
 
-```bash
-composer create-project laravel/agent-kit my-agent --repository='{"type":"vcs","url":"https://github.com/laravel/agent-kit"}' --stability=dev
+Each project gets at most eight lines: where it stands, what shipped, what started, and what went blocked or overdue. Issues are named by identifier only (`APP-1191`), people are never named, and long lists are rolled up — "six issues shipped (INFWLD-79..87)" rather than six bullets. Empty headings are dropped instead of padded with "none". The backlog is ignored entirely; a queued task is not a change.
+
+## How it is wired
+
+`routes/bot.php` registers the Linear MCP client and the schedule:
+
+```php
+Mcp::registerClient('linear', fn (): Client => Client::web(config('services.linear.mcp_url'))
+    ->withToken(fn (): string => config('services.linear.token')));
+
+Converse::agent('daily-digest', DailyDigestAgent::class)
+    ->connection('slack')
+    ->schedule('Post the daily digest for the last day. ...')
+    ->in('slack', '#feedback')
+    ->dailyAt('09:00');
 ```
 
-## Contributing
+- `app/Ai/Agents/DailyDigestAgent.php` takes its whole toolset from `Mcp::client('linear')->tools()` — there is no hand-written tool.
+- `resources/views/instructions/daily-digest.blade.php` holds the reporting rules and stamps today's date into the prompt.
 
-Thank you for considering contributing to Agent Kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+It only reads Linear. The default MCP URL is Linear's `readonly` endpoint, so nothing is created, updated, or commented on unless you point `LINEAR_MCP_URL` at the writable one and ask for it in the thread.
 
-## Code of Conduct
+## Setup
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer setup
+```
 
-## Security Vulnerabilities
+Then fill in `.env`:
 
-If you discover a security vulnerability within Agent Kit, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+OPENAI_API_KEY=        # the default provider in config/ai.php
 
-## License
+LINEAR_API_KEY=
 
-Agent Kit is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+SLACK_BOT_TOKEN=
+SLACK_WEBHOOK_SECRET=
+```
+
+Point your Slack app's Event Subscriptions at `https://your-app/converse/daily-digest/slack`, invite the bot to `#feedback`, and change the channel or the time in `routes/bot.php` if you want them elsewhere. `composer dev` runs the server and a queue worker; the digest also needs the scheduler, so run `php artisan schedule:work` beside it (or a cron entry in production).
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```

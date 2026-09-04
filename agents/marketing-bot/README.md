@@ -1,31 +1,69 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Marketing Team
 
-<p align="center">
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/dt/laravel/agent-kit" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/v/laravel/agent-kit" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/l/laravel/agent-kit" alt="License"></a>
-</p>
+A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit): a marketing lead with five specialists behind it, each a sub-agent exposed to the lead as a tool.
 
-## Getting Started
+## What it does
 
-Create a new agent application via Composer:
+Mention it in Slack with a request — position the launch, write the announcement post, audit the pricing page, draft the campaign — and the lead reads your "Brand Context" page in Notion, picks the specialist the request needs, writes a self-contained brief, and relays the result as a link plus a two-line summary.
 
-```bash
-composer create-project laravel/agent-kit my-agent --repository='{"type":"vcs","url":"https://github.com/laravel/agent-kit"}' --stability=dev
+| Specialist | Does | Delivers to |
+| --- | --- | --- |
+| `product_marketer` | Positioning, messaging, launch narratives, the Brand Context page | Notion |
+| `content_marketer` | Blog posts, landing pages, case studies, guides | Notion |
+| `social_media_coordinator` | Posts for X, LinkedIn, Threads, Bluesky, Mastodon | Typefully |
+| `seo_specialist` | Audits, page hierarchy, internal linking, schema, keyword clusters | Notion |
+| `email_specialist` | Campaigns: subject, preview text, body, segment | Resend |
+
+If the Brand Context page does not exist, the lead asks a few sharp questions and has the product marketer create it from your answers.
+
+Drafting is the default. It sends an email, publishes or schedules a post, or deletes anything only when you asked for it in that thread.
+
+## How it is wired
+
+`routes/bot.php` registers three MCP clients and one agent:
+
+```php
+Mcp::registerClient('notion', ...);
+Mcp::registerClient('typefully', ...);
+Mcp::registerClient('resend', ...);
+
+Converse::agent('marketing-team', MarketingTeamAgent::class)
+    ->connection('slack');
 ```
 
-## Contributing
+- `app/Ai/Agents/MarketingTeamAgent.php` is the lead. Its tools are the five specialists plus Notion, so it can read Brand Context itself.
+- Each specialist in `app/Ai/Agents` implements `CanActAsTool`; its `description()` is what the lead routes on, and its instructions live in `resources/views/instructions`. `partials/specialist-rules.blade.php` is the shared half.
+- `app/Ai/Tools/MarketingTools.php` resolves MCP tools per service and **skips any service without a token**. A specialist whose service is not configured returns its draft as text instead, and the lead says which tool is missing.
 
-Thank you for considering contributing to Agent Kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Setup
 
-## Code of Conduct
+```bash
+composer setup
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Then fill in `.env`:
 
-## Security Vulnerabilities
+```dotenv
+OPENAI_API_KEY=        # the default provider in config/ai.php
 
-If you discover a security vulnerability within Agent Kit, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+NOTION_TOKEN=
+TYPEFULLY_API_KEY=
+RESEND_API_KEY=
 
-## License
+SLACK_BOT_TOKEN=
+SLACK_WEBHOOK_SECRET=
+```
 
-Agent Kit is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+The three service tokens are each optional — leave one out and that specialist falls back to text. Point your Slack app's Event Subscriptions at `https://your-app/converse/marketing-team/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```
+
+`tests/Unit` covers the routing and the tool resolution. The agent eval in `tests/Evals` runs only when an AI provider key is present.

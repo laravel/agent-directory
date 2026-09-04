@@ -8,5 +8,5 @@ use Laravel\Mcp\Facades\Mcp;
 Mcp::registerClient('typefully', fn (): Client => Client::web(config('services.typefully.mcp_url'))
     ->withToken(fn (): string => config('services.typefully.token')));
 
-Converse::agent('nuno_ai', SocialWriterAgent::class)
+Converse::agent('social-writer', SocialWriterAgent::class)
     ->connection('slack');

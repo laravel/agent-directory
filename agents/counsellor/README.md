@@ -1,31 +1,57 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Counsellor
 
-<p align="center">
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/dt/laravel/agent-kit" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/v/laravel/agent-kit" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/agent-kit"><img src="https://img.shields.io/packagist/l/laravel/agent-kit" alt="License"></a>
-</p>
+A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit) that does not answer alone. It puts your question to a council of four models — OpenAI, Anthropic, Gemini and xAI — then chairs them into one recommendation.
 
-## Getting Started
+## What it does
 
-Create a new agent application via Composer:
+Put a decision to it in Slack — rewrite the service, take the offer, ship on Friday — and it restates the question to every council member. They answer independently and in parallel, without seeing each other or the thread.
 
-```bash
-composer create-project laravel/agent-kit my-agent --repository='{"type":"vcs","url":"https://github.com/laravel/agent-kit"}' --stability=dev
+It then rules on what came back: its own recommendation first, an agreement score from 0 to 100 per member, a line of its own for real dissent, and what the council could not settle. A member without an API key, or one that fails, is reported rather than quietly dropped.
+
+Small talk and questions about itself are answered directly, without sitting the council.
+
+## How it is wired
+
+`routes/bot.php` registers one agent:
+
+```php
+Converse::agent('counsellor', MyAgent::class)
+    ->connection('slack');
 ```
 
-## Contributing
+- `app/Ai/Agents/MyAgent.php` is the chairman. Its instructions — how to score, how to handle dissent, and Slack's flavour of Markdown — live in `resources/views/instructions/my-agent.blade.php`.
+- `app/Ai/Tools/ConsultCouncil.php` is the council. It fans the question out over `Concurrency::run()` with a 120 second timeout, one call per `Lab`, each on that provider's default model, and returns every answer verbatim. A member that throws returns its error as its answer.
 
-Thank you for considering contributing to Agent Kit! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+The council reads nothing but your question and writes nothing back.
 
-## Code of Conduct
+## Setup
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+composer setup
+```
 
-## Security Vulnerabilities
+Then fill in `.env`:
 
-If you discover a security vulnerability within Agent Kit, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+OPENAI_API_KEY=        # the default provider in config/ai.php
+ANTHROPIC_API_KEY=
+GEMINI_API_KEY=
+XAI_API_KEY=
 
-## License
+SLACK_BOT_TOKEN=
+SLACK_WEBHOOK_SECRET=
+```
 
-Agent Kit is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Every council key is optional: a member without one is reported as absent, not silently skipped. Point your Slack app's Event Subscriptions at `https://your-app/converse/counsellor/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+
+```bash
+composer dev
+```
+
+## Tests
+
+```bash
+composer test
+```
+
+`tests/Unit/ConsultCouncilTest.php` covers the tool with faked providers. The agent eval runs only when an AI provider key is present.
