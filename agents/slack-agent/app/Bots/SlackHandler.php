@@ -14,8 +14,8 @@ use Laravel\Converse\Contracts\HandlesActions;
 use Laravel\Converse\Contracts\HandlesCommands;
 use Laravel\Converse\Contracts\HandlesReactions;
 use Laravel\Converse\Enums\Emoji;
-use Laravel\Converse\ValueObjects\Markdown;
-use Laravel\Converse\ValueObjects\SentMessage;
+use Laravel\Converse\Markdown;
+use Laravel\Converse\SentMessage;
 
 class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
 {
@@ -26,13 +26,13 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
      */
     public function handleCommand(Command $command): void
     {
-        if ($command->command !== 'poll') {
-            $command->thread()->sendEphemeral(Markdown::make("Unknown command [/{$command->command}]. ".self::USAGE));
+        if ($command->command() !== 'poll') {
+            $command->thread()->sendEphemeral(Markdown::make("Unknown command [/{$command->command()}]. ".self::USAGE));
 
             return;
         }
 
-        $parts = array_filter(array_map(trim(...), explode('|', $command->text)), fn (string $part) => $part !== '');
+        $parts = array_filter(array_map(trim(...), explode('|', $command->text())), fn (string $part) => $part !== '');
         $question = array_shift($parts) ?? '';
 
         if ($question === '' || count($parts) < 2) {
@@ -45,7 +45,7 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
 
         $sent = $command->thread()->send($this->card($poll));
 
-        $command->thread()->putMeta("poll:{$sent->id}", $poll);
+        $command->thread()->putMeta("poll:{$sent->id()}", $poll);
     }
 
     /**
@@ -54,17 +54,17 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
     public function handleAction(Action $action): void
     {
         $thread = $action->thread();
-        $poll = $thread->meta("poll:{$action->messageId}");
+        $poll = $thread->meta("poll:{$action->messageId()}");
 
-        if (! str_starts_with($action->actionId, 'vote-') || $poll === null) {
+        if (! str_starts_with($action->actionId(), 'vote-') || $poll === null) {
             return;
         }
 
-        $poll['votes'][$action->user->id] = (int) $action->value;
+        $poll['votes'][$action->user()->id()] = (int) $action->value();
 
-        $thread->putMeta("poll:{$action->messageId}", $poll);
+        $thread->putMeta("poll:{$action->messageId()}", $poll);
 
-        $thread->edit(new SentMessage($action->threadId, $action->messageId), $this->card($poll));
+        (new SentMessage($thread, (string) $action->messageId()))->edit($this->card($poll));
     }
 
     /**
@@ -72,8 +72,8 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
      */
     public function handleReaction(Reaction $reaction): void
     {
-        if ($reaction->added && $reaction->is(Emoji::Eyes)) {
-            $reaction->thread()->ask('Summarize this thread in three short bullets.');
+        if ($reaction->isAdded() && $reaction->is(Emoji::Eyes)) {
+            $reaction->thread()->prompt('Summarize this thread in three short bullets.');
         }
     }
 
@@ -89,11 +89,11 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
 
         foreach ($poll['options'] as $index => $option) {
             $fields[] = Field::make($option, (string) ($tally[$index] ?? 0));
-            $buttons[] = Button::make("vote-{$index}")->label($option)->value($index);
+            $buttons[] = Button::make("vote-{$index}")->withLabel($option)->withValue($index);
         }
 
         return Card::make($poll['question'])
-            ->children(Fields::make(...$fields), Actions::make(...$buttons))
-            ->fallback("Poll: {$poll['question']}");
+            ->withChildren(Fields::make(...$fields), Actions::make(...$buttons))
+            ->withFallback("Poll: {$poll['question']}");
     }
 }

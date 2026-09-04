@@ -19,7 +19,7 @@ Converse::agent('slack-agent', SlackAgent::class)
 ```
 
 - `app/Ai/Agents/SlackAgent.php` is the Laravel AI agent. Its instructions live in `resources/views/instructions/slack-agent.blade.php`.
-- `app/Bots/SlackHandler.php` implements `HandlesCommands`, `HandlesActions`, and `HandlesReactions`. The poll's state is kept in thread meta, keyed by the card's message ID, and the :eyes: reaction hands the thread back to the agent with `$thread->ask(...)`.
+- `app/Bots/SlackHandler.php` implements `HandlesCommands`, `HandlesActions`, and `HandlesReactions`. The poll's state is kept in thread meta, keyed by the card's message ID, and the :eyes: reaction hands the thread back to the agent with `$thread->prompt(...)`.
 
 ## Setup
 
