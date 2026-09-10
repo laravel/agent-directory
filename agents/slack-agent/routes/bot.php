@@ -1,6 +1,8 @@
 <?php
 
 use App\Ai\Agents\SlackAgent;
+use App\Bots\Middleware\OnlyAllowedUsers;
+use App\Bots\Middleware\RateLimitPerUser;
 use App\Bots\SlackHandler;
 use Laravel\Converse\Facades\Converse;
 
@@ -9,4 +11,5 @@ use Laravel\Converse\Facades\Converse;
 // button clicks, and emoji reactions.
 Converse::agent('slack-agent', SlackAgent::class)
     ->connection('slack')
-    ->withHandler(SlackHandler::class);
+    ->withHandler(SlackHandler::class)
+    ->middleware(OnlyAllowedUsers::class, RateLimitPerUser::class);
