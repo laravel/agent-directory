@@ -8,7 +8,9 @@ use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Providers\Tools\CodeExecution;
 use Laravel\Ai\Providers\Tools\ProviderTool;
+use Laravel\Ai\Providers\Tools\WebSearch;
 use Stringable;
 
 class SlackAgent implements Agent, Conversational, HasTools
@@ -31,7 +33,8 @@ class SlackAgent implements Agent, Conversational, HasTools
     public function tools(): iterable
     {
         return [
-            //
+            new CodeExecution,
+            new WebSearch,
         ];
     }
 }
