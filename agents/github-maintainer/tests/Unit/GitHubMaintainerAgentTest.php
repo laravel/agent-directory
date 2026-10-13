@@ -1,24 +1,25 @@
 <?php
 
-use App\Ai\Agents\Auditor;
-use App\Ai\Agents\Contributor;
 use App\Ai\Agents\GitHubMaintainerAgent;
-use App\Ai\Agents\Planner;
-use App\Ai\Agents\Triager;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
-use Laravel\Ai\Contracts\CanActAsTool;
+use Laravel\Ai\Skills\Skill;
+use Laravel\Ai\Tools\LoadSkill;
 use Laravel\Converse\Bot;
 use Laravel\Converse\BotRegistrar;
 use Laravel\Converse\Enums\Emoji;
 
 beforeEach(function () {
-    config(['services.github.token' => 'test-token']);
+    config(['mcp.clients.github.token' => 'test-token']);
 
     Http::fake(fn (Request $request) => Http::response([
         'jsonrpc' => '2.0',
         'id' => $request['id'] ?? 1,
         'result' => match ($request['method'] ?? null) {
+            'server/discover' => [
+                'supportedVersions' => ['2025-06-18'],
+                'capabilities' => ['tools' => new stdClass],
+            ],
             'initialize' => [
                 'protocolVersion' => '2025-06-18',
                 'capabilities' => ['tools' => new stdClass],
@@ -34,48 +35,34 @@ beforeEach(function () {
     ]));
 });
 
-it('exposes the four collaborators in pipeline order', function () {
-    $collaborators = collect((new GitHubMaintainerAgent)->tools())
-        ->filter(fn (object $tool) => $tool instanceof CanActAsTool);
+function skill(string $name): string
+{
+    return Skill::fromDirectory(resource_path("skills/{$name}"))->instructions;
+}
 
-    expect($collaborators->map(fn (CanActAsTool $agent) => $agent->name())->values()->all())->toBe([
-        'triager',
-        'planner',
-        'contributor',
-        'auditor',
-    ]);
+it('offers the four pipeline skills', function () {
+    $agent = new GitHubMaintainerAgent;
+
+    expect((string) (new LoadSkill([...$agent->skills()]))->description())
+        ->toContain('- triage:')
+        ->toContain('- plan:')
+        ->toContain('- contribute:')
+        ->toContain('- audit:');
 });
 
-it('gives the maintainer the GitHub tools alongside the collaborators', function () {
-    $tools = collect((new GitHubMaintainerAgent)->tools());
-
-    expect($tools->reject(fn (object $tool) => $tool instanceof CanActAsTool))->not->toBeEmpty();
+it('gives the maintainer the GitHub tools', function () {
+    expect(collect((new GitHubMaintainerAgent)->tools()))->not->toBeEmpty();
 });
 
-it('gives every collaborator the same GitHub tools', function () {
-    $collaborators = collect((new GitHubMaintainerAgent)->tools())
-        ->filter(fn (object $tool) => $tool instanceof CanActAsTool);
-
-    $collaborators->each(fn (CanActAsTool $collaborator) => expect(collect($collaborator->tools()))->not->toBeEmpty());
-});
-
-it('tells every collaborator it is briefed by the maintainer and cannot see the thread', function () {
-    collect((new GitHubMaintainerAgent)->tools())
-        ->filter(fn (object $tool) => $tool instanceof CanActAsTool)
-        ->each(fn (CanActAsTool $collaborator) => expect((string) $collaborator->instructions())
-            ->toContain('You are one collaborator on a repository you help maintain')
-            ->toContain('no memory of earlier runs'));
-});
-
-it('forbids the contributor from claiming the tests pass', function () {
-    expect((string) (new Contributor)->instructions())
+it('forbids claiming the tests pass', function () {
+    expect(skill('contribute'))
         ->toContain('You cannot run the test suite')
         ->toContain('never claim tests pass');
 });
 
-it('withholds the contributor\'s reasoning from the auditor', function () {
-    expect((string) (new Auditor)->instructions())
-        ->toContain('deliberately not given');
+it('keeps the audit independent of the work it reviews', function () {
+    expect(skill('audit'))
+        ->toContain('deliberately not evidence');
 });
 
 it('keeps merging with the person', function () {
@@ -83,33 +70,8 @@ it('keeps merging with the person', function () {
         ->toContain('It is never merged');
 });
 
-it('gives only the contributor tools that can write', function () {
-    (new Planner)->tools();
-    (new Contributor)->tools();
-
-    $readonly = collect(Http::recorded())
-        ->map(fn (array $pair) => $pair[0]->header('X-MCP-Readonly')[0] ?? null)
-        ->unique()
-        ->values();
-
-    expect($readonly)->toContain('true')->toContain(null);
-});
-
-it('fetches each GitHub tool list once and shares it across the collaborators', function () {
-    (new Triager)->tools();
-    (new Planner)->tools();
-    (new Auditor)->tools();
-    (new GitHubMaintainerAgent)->tools();
-
-    $listed = collect(Http::recorded())
-        ->filter(fn (array $pair) => ($pair[0]->header('X-MCP-Readonly')[0] ?? null) === 'true')
-        ->filter(fn (array $pair) => ($pair[0]->data()['method'] ?? null) === 'tools/list');
-
-    expect($listed)->toHaveCount(1);
-});
-
 it('asks GitHub for only the toolsets the pipeline uses', function () {
-    (new Planner)->tools();
+    (new GitHubMaintainerAgent)->tools();
 
     Http::assertSent(fn (Request $request) => $request->hasHeader(
         'X-MCP-Toolsets', 'repos,issues,pull_requests,actions'
@@ -122,9 +84,9 @@ it('tells the maintainer to react while it works', function () {
         ->toContain('add ✅ in its place');
 });
 
-it('routes a pull request link to the auditor instead of the pipeline', function () {
+it('routes a pull request link to the audit instead of the pipeline', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
-        ->toContain('start at the auditor and stop there');
+        ->toContain('run only the audit skill and stop there');
 });
 
 it('registers an hourly sweep of the open pull requests', function () {

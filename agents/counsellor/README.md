@@ -15,11 +15,11 @@ Small talk and questions about itself are answered directly, without sitting the
 `routes/bot.php` registers one agent:
 
 ```php
-Converse::agent('counsellor', MyAgent::class)
+Converse::agent('counsellor', CounsellorAgent::class)
     ->connection('slack');
 ```
 
-- `app/Ai/Agents/MyAgent.php` is the chairman. Its instructions — how to score, how to handle dissent, and Slack's flavour of Markdown — live in `resources/views/instructions/my-agent.blade.php`.
+- `app/Ai/Agents/CounsellorAgent.php` is the chairman. Its instructions — how to score, how to handle dissent, and Slack's flavour of Markdown — live in `resources/views/instructions/counsellor.blade.php`.
 - `app/Ai/Tools/ConsultCouncil.php` is the council. It fans the question out over `Concurrency::run()` with a 120 second timeout, one call per `Lab`, each on that provider's default model, and returns every answer verbatim. A member that throws returns its error as its answer.
 
 The council reads nothing but your question and writes nothing back.

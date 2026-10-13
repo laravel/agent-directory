@@ -15,9 +15,6 @@ return [
     */
 
     'github' => [
-        'mcp_url' => env('GITHUB_MCP_URL', 'https://api.githubcopilot.com/mcp/'),
-        'toolsets' => env('GITHUB_MCP_TOOLSETS', 'repos,issues,pull_requests,actions'),
-        'token' => env('GITHUB_TOKEN'),
         'repository' => env('GITHUB_REPO'),
         'branch_prefix' => env('GITHUB_BRANCH_PREFIX', 'maintainer/'),
         'review_channel' => env('GITHUB_REVIEW_CHANNEL', '#code-review'),

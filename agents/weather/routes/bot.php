@@ -1,7 +1,7 @@
 <?php
 
-use App\Ai\Agents\MyAgent;
+use App\Ai\Agents\WeatherAgent;
 use Laravel\Converse\Facades\Converse;
 
-Converse::agent('weather', MyAgent::class)
+Converse::agent('weather', WeatherAgent::class)
     ->connection('slack', 'telegram');

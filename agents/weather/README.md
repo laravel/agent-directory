@@ -11,11 +11,11 @@ Ask it about a city — "what's it like in Lisbon?", "will it rain in Austin thi
 `routes/bot.php` registers one agent on two connections:
 
 ```php
-Converse::agent('weather', MyAgent::class)
+Converse::agent('weather', WeatherAgent::class)
     ->connection('slack', 'telegram');
 ```
 
-- `app/Ai/Agents/MyAgent.php` is the agent; its instructions live in `resources/views/instructions/my-agent.blade.php` and forbid answering from memory.
+- `app/Ai/Agents/WeatherAgent.php` is the agent; its instructions live in `resources/views/instructions/weather.blade.php` and forbid answering from memory.
 - `app/Ai/Tools/GetWeather.php` is the only tool. It calls Open-Meteo's geocoding and forecast endpoints, maps WMO weather codes to plain conditions, and returns JSON. An unknown city or an unreachable API comes back as an instruction to say so rather than guess.
 
 ## Setup

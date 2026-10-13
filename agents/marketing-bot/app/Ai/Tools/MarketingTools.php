@@ -22,14 +22,14 @@ class MarketingTools
     }
 
     /**
-     * MCP-backed services in config/services.php that have a token set.
+     * MCP clients in config/mcp.php that have a token set.
      *
      * @return list<string>
      */
     public static function configured(): array
     {
-        return collect(config('services'))
-            ->filter(fn (array $service) => isset($service['mcp_url']) && filled($service['token'] ?? null))
+        return collect(config('mcp.clients'))
+            ->filter(fn (array $client) => filled($client['token'] ?? null))
             ->keys()
             ->all();
     }

@@ -11,12 +11,18 @@ Drafting is the default. It schedules, reorders, publishes, or deletes only when
 
 ## How it is wired
 
-`routes/bot.php` registers the Typefully MCP client and one agent:
+`config/mcp.php` defines the Typefully MCP client, and `routes/bot.php` registers one agent:
 
 ```php
-Mcp::registerClient('typefully', fn (): Client => Client::web(config('services.typefully.mcp_url'))
-    ->withToken(fn (): string => config('services.typefully.token')));
+// config/mcp.php
+'clients' => [
+    'typefully' => [
+        'url' => env('TYPEFULLY_MCP_URL', 'https://mcp.typefully.com/mcp'),
+        'token' => env('TYPEFULLY_API_KEY'),
+    ],
+],
 
+// routes/bot.php
 Converse::agent('social-writer', SocialWriterAgent::class)
     ->connection('slack');
 ```

@@ -1,39 +1,36 @@
 # Marketing Team
 
-A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit): a marketing lead with five specialists behind it, each a sub-agent exposed to the lead as a tool.
+A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit): a marketing lead that drafts in Notion with Laravel AI skills, and a distribution agent that alone holds Typefully and Resend.
 
 ## What it does
 
-Mention it in Slack with a request — position the launch, write the announcement post, audit the pricing page, draft the campaign — and the lead reads your "Brand Context" page in Notion, picks the specialist the request needs, writes a self-contained brief, and relays the result as a link plus a two-line summary.
+Mention it in Slack with a request — position the launch, write the announcement post, audit the pricing page, draft the campaign — and the lead reads your "Brand Context" page in Notion, drafts what it can in Notion, briefs the distribution agent for social posts and email, and replies as a link plus a two-line summary.
 
-| Specialist | Does | Delivers to |
-| --- | --- | --- |
-| `product_marketer` | Positioning, messaging, launch narratives, the Brand Context page | Notion |
-| `content_marketer` | Blog posts, landing pages, case studies, guides | Notion |
-| `social_media_coordinator` | Posts for X, LinkedIn, Threads, Bluesky, Mastodon | Typefully |
-| `seo_specialist` | Audits, page hierarchy, internal linking, schema, keyword clusters | Notion |
-| `email_specialist` | Campaigns: subject, preview text, body, segment | Resend |
+| Agent | Skill | Does | Delivers to |
+| --- | --- | --- | --- |
+| lead | `positioning` | Positioning, messaging, launch narratives, the Brand Context page | Notion |
+| lead | `long-form` | Blog posts, landing pages, case studies, guides | Notion |
+| lead | `seo-audit` | Audits, page hierarchy, internal linking, schema, keyword clusters | Notion |
+| `distribution` | `social-posts` | Posts for X, LinkedIn, Threads, Bluesky, Mastodon | Typefully |
+| `distribution` | `email-campaign` | Campaigns: subject, preview text, body, segment | Resend |
 
-If the Brand Context page does not exist, the lead asks a few sharp questions and has the product marketer create it from your answers.
+If the Brand Context page does not exist, the lead asks a few sharp questions and creates it from your answers with the `positioning` skill.
 
 Drafting is the default. It sends an email, publishes or schedules a post, or deletes anything only when you asked for it in that thread.
 
 ## How it is wired
 
-`routes/bot.php` registers three MCP clients and one agent:
+`config/mcp.php` defines three MCP clients — `notion`, `typefully` and `resend` — and `routes/bot.php` registers one agent:
 
 ```php
-Mcp::registerClient('notion', ...);
-Mcp::registerClient('typefully', ...);
-Mcp::registerClient('resend', ...);
-
 Converse::agent('marketing-team', MarketingTeamAgent::class)
     ->connection('slack');
 ```
 
-- `app/Ai/Agents/MarketingTeamAgent.php` is the lead. Its tools are the five specialists plus Notion, so it can read Brand Context itself.
-- Each specialist in `app/Ai/Agents` implements `CanActAsTool`; its `description()` is what the lead routes on, and its instructions live in `resources/views/instructions`. `partials/specialist-rules.blade.php` is the shared half.
-- `app/Ai/Tools/MarketingTools.php` resolves MCP tools per service and **skips any service without a token**. A specialist whose service is not configured returns its draft as text instead, and the lead says which tool is missing.
+- `app/Ai/Agents/MarketingTeamAgent.php` is the lead. Its tools are Notion and the distribution agent; it never connects to Typefully or Resend.
+- `app/Ai/Agents/DistributionAgent.php` implements `CanActAsTool`, and its tools are Typefully and Resend only — the two places a message can leave the building.
+- Skills are `SKILL.md` files grouped by agent — `resources/skills/marketing-team` and `resources/skills/distribution` — and each agent's `skills()` points at its own folder, so neither can load the other's.
+- `app/Ai/Tools/MarketingTools.php` resolves MCP tools per service and **skips any service without a token**. A deliverable whose service is not configured comes back as text instead, and the lead says which tool is missing.
 
 ## Setup
 
@@ -54,7 +51,7 @@ SLACK_BOT_TOKEN=
 SLACK_WEBHOOK_SECRET=
 ```
 
-The three service tokens are each optional — leave one out and that specialist falls back to text. Point your Slack app's Event Subscriptions at `https://your-app/converse/marketing-team/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+The three service tokens are each optional — leave one out and its deliverables fall back to text. Point your Slack app's Event Subscriptions at `https://your-app/converse/marketing-team/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
 
 ```bash
 composer dev

@@ -9,31 +9,28 @@ A Slack agent built on [Laravel Agent Kit](https://github.com/laravel/agent-kit)
 **On a mention.** What you paste decides where it starts:
 
 - a task or an issue link → the whole pipeline;
-- a pull request link → straight to the auditor, rather than building the same work twice;
+- a pull request link → straight to the audit, rather than building the same work twice;
 - a red pull request → audit first, then push a fix to that same branch;
 - a question about the repository → answered directly from the GitHub tools.
 
 It reacts 👀 on your message while it works and swaps it for ✅ when it is done — and takes 👀 off even when it stops early, so a message still wearing one means it is still working.
 
-Four collaborators do the work, each a sub-agent with its own tools:
+One agent does the work, loading a Laravel AI skill for each step:
 
-| Collaborator | Does | Tools |
-| --- | --- | --- |
-| `triager` | Type, priority, complexity, and whether the request is actionable at all | read-only |
-| `planner` | Reads the repository and returns a plan with acceptance criteria | read-only |
-| `contributor` | Works the plan on a branch and opens a draft pull request | writable |
-| `auditor` | Reads only the diff, CI, and the criteria — never the contributor's account of its own work | read-only |
+| Skill | Does |
+| --- | --- |
+| `triage` | Type, priority, complexity, and whether the request is actionable at all |
+| `plan` | Reads the repository and returns a plan with acceptance criteria |
+| `contribute` | Works the plan on a branch and opens a draft pull request |
+| `audit` | Judges only the diff, CI, and the criteria — never the agent's own account of the work |
 
-A request the triager finds unactionable stops there and comes back as a question. What each run learns goes into the repository's `AGENT.md`.
+A request triage finds unactionable stops there and comes back as a question. What each run learns goes into the repository's `AGENT.md`.
 
 ## How it is wired
 
-`routes/bot.php` registers two GitHub MCP clients — the read-only one pinned by the server itself, not by prompt — and the schedule:
+`config/mcp.php` defines the `github` MCP client, and `routes/bot.php` registers the agent and its schedule:
 
 ```php
-Mcp::registerClient('github', fn (): Client => $github(['X-MCP-Readonly' => 'true']));
-Mcp::registerClient('github-write', fn (): Client => $github());
-
 Converse::agent('github-maintainer', GitHubMaintainerAgent::class)
     ->connection('slack')
     ->schedule('Sweep the open pull requests and audit the ones pushed to in the last hour.')
@@ -42,9 +39,8 @@ Converse::agent('github-maintainer', GitHubMaintainerAgent::class)
     ->hourlyAt(15);
 ```
 
-- `app/Ai/Agents/GitHubMaintainerAgent.php` is the maintainer; its tools are the four collaborators plus read-only GitHub. It routes and relays, and drafts nothing itself.
-- `app/Ai/Tools/GitHub.php` hands out `readOnly()` and `writable()` tool sets and caches each client's tool list for a day. Only the contributor gets the writable one.
-- Instructions live in `resources/views/instructions`, with `partials/collaborator-rules.blade.php` shared between the four.
+- `app/Ai/Agents/GitHubMaintainerAgent.php` is the maintainer. It implements `HasSkills`, and its tools come straight from `Mcp::client('github')->tools()`.
+- Each skill is a `SKILL.md` in `resources/skills`, loaded only when the agent reaches that step; the routing lives in `resources/views/instructions/github-maintainer.blade.php`.
 
 **What it will and will not do.** Every change lands as a draft pull request on a branch prefixed `maintainer/`. It cannot run your test suite — CI on the pull request is the gate. Merging, closing an issue, and releasing stay with you.
 
@@ -81,4 +77,4 @@ composer dev
 composer test
 ```
 
-`tests/Unit` covers the wiring — the collaborators, their tool sets, and the schedule — against a faked MCP server. The evals in `tests/Evals` run only when an AI provider key is present.
+`tests/Unit` covers the wiring — the skills, the GitHub tools, and the schedule — against a faked MCP server. The evals in `tests/Evals` run only when an AI provider key is present.

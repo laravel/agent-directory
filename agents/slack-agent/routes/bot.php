@@ -11,5 +11,5 @@ use Laravel\Converse\Facades\Converse;
 // button clicks, and emoji reactions.
 Converse::agent('slack-agent', SlackAgent::class)
     ->connection('slack')
-    ->withHandler(SlackHandler::class)
+    ->handler(SlackHandler::class)
     ->middleware(OnlyAllowedUsers::class, RateLimitPerUser::class);

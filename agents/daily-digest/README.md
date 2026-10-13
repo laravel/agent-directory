@@ -11,12 +11,18 @@ Each project gets at most eight lines: where it stands, what shipped, what start
 
 ## How it is wired
 
-`routes/bot.php` registers the Linear MCP client and the schedule:
+`config/mcp.php` defines the Linear MCP client, and `routes/bot.php` registers the agent and its schedule:
 
 ```php
-Mcp::registerClient('linear', fn (): Client => Client::web(config('services.linear.mcp_url'))
-    ->withToken(fn (): string => config('services.linear.token')));
+// config/mcp.php
+'clients' => [
+    'linear' => [
+        'url' => env('LINEAR_MCP_URL', 'https://mcp.linear.app/mcp/readonly'),
+        'token' => env('LINEAR_API_KEY'),
+    ],
+],
 
+// routes/bot.php
 Converse::agent('daily-digest', DailyDigestAgent::class)
     ->connection('slack')
     ->schedule('Post the daily digest for the last day. ...')

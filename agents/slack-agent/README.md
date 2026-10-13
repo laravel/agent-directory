@@ -16,7 +16,7 @@ A small Slack bot built on [Laravel Agent Kit](https://github.com/laravel/agent-
 ```php
 Converse::agent('slack-agent', SlackAgent::class)
     ->connection('slack')
-    ->withHandler(SlackHandler::class)
+    ->handler(SlackHandler::class)
     ->middleware(OnlyAllowedUsers::class, RateLimitPerUser::class);
 ```
 

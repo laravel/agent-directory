@@ -9,16 +9,16 @@ use Laravel\Ai\Attributes\UseSmartestModel;
 use Laravel\Ai\Concerns\RemembersConversations;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Contracts\HasSkills;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
-use Laravel\Ai\Providers\Tools\ProviderTool;
 use Stringable;
 
 #[UseSmartestModel]
-#[MaxSteps(25)]
+#[MaxSteps(50)]
 #[Timeout(300)]
-class MarketingTeamAgent implements Agent, Conversational, HasTools
+class MarketingTeamAgent implements Agent, Conversational, HasSkills, HasTools
 {
     use Promptable, RemembersConversations;
 
@@ -33,18 +33,24 @@ class MarketingTeamAgent implements Agent, Conversational, HasTools
     }
 
     /**
-     * The specialists, plus Notion so the lead can read the Brand Context page.
+     * Get the skills for the work the lead drafts in Notion itself.
      *
-     * @return list<Agent|Tool|ProviderTool>
+     * @return list<string>
+     */
+    public function skills(): iterable
+    {
+        return [resource_path('skills/marketing-team')];
+    }
+
+    /**
+     * The distribution agent, plus Notion for Brand Context and the lead's own drafts.
+     *
+     * @return list<Agent|Tool>
      */
     public function tools(): iterable
     {
         return [
-            new ProductMarketer,
-            new ContentMarketer,
-            new SocialMediaCoordinator,
-            new SeoSpecialist,
-            new EmailSpecialist,
+            new DistributionAgent,
             ...MarketingTools::for('notion'),
         ];
     }

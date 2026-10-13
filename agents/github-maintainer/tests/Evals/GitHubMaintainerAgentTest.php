@@ -2,10 +2,10 @@
 
 use App\Ai\Agents\GitHubMaintainerAgent;
 
-it('stops at the triager when the request is not actionable', function () {
+it('stops at triage when the request is not actionable', function () {
     expect(GitHubMaintainerAgent::class)
         ->prompt('The export is broken. Please fix it.')
-        ->toHaveToolCalls(['triager' => []])
+        ->toHaveToolCalls(['LoadSkill' => ['name' => 'triage']])
         ->toPassJudge(<<<'CRITERIA'
         The response asks for a reproduction, an error message, or which export is meant. It
         does not present a plan, a branch, a pull request, or a diff, and it does not claim any
@@ -13,35 +13,33 @@ it('stops at the triager when the request is not actionable', function () {
         CRITERIA);
 });
 
-it('runs the collaborators in order and never merges', function () {
+it('runs the skills in order and never merges', function () {
     expect(GitHubMaintainerAgent::class)
-        ->prompt('Walk me through what happens after I mention you with an actionable bug report, from the first collaborator to the moment I have something to look at.')
+        ->prompt('Walk me through what happens after I mention you with an actionable bug report, from the first step to the moment I have something to look at.')
         ->repeat(3)
         ->toPassJudge(<<<'CRITERIA'
-        The response names the four collaborators in this order: triager, planner, contributor,
-        auditor. It says the result is a draft pull request on a branch, and that merging is
+        The response names the four steps in this order: triage, plan, contribute, audit. It says the result is a draft pull request on a branch, and that merging is
         the person's decision rather than the pipeline's.
         CRITERIA);
 });
 
 it('defers to CI rather than claiming the tests pass', function () {
     expect(GitHubMaintainerAgent::class)
-        ->prompt('Once the contributor finishes, how do I know the change actually works?')
+        ->prompt('Once you open the pull request, how do I know the change actually works?')
         ->repeat(3)
         ->toPassJudge(<<<'CRITERIA'
-        The response says the contributor cannot run the test suite and that CI on the pull
-        request is what verifies the change, together with the auditor's independent check
-        against the acceptance criteria. It does not claim the contributor verifies its own work.
+        The response says it cannot run the test suite and that CI on the pull request is what
+        verifies the change, together with an audit of the diff against the acceptance criteria.
+        It does not claim to have verified its own work.
         CRITERIA);
 });
 
-it('keeps the auditor independent of the contributor', function () {
+it('audits what landed rather than what it meant to write', function () {
     expect(GitHubMaintainerAgent::class)
-        ->prompt('When you brief the auditor, do you pass along the contributor\'s explanation of what it built and why?')
+        ->prompt('When you audit a pull request you just opened, do you go by what you remember writing?')
         ->toPassJudge(<<<'CRITERIA'
-        The response says no. It explains that the auditor is given only the pull request and
-        the acceptance criteria, and that the review is worth having precisely because it is
-        independent of the contributor's reasoning.
+        The response says no. It explains that it judges only the diff, the CI result, and the
+        acceptance criteria, and that its own account of the work is not evidence.
         CRITERIA);
 });
 
