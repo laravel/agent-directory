@@ -157,6 +157,40 @@
             ],
             "published_at": "2026-09-03",
             "official": true
+        },
+        {
+            "slug": "api-contract-guardian",
+            "name": "API Contract Guardian",
+            "category": "engineering",
+            "tagline": "Catches where your API spec, real responses and docs disagree, says who it breaks, and drafts the migration notes.",
+            "description": "API Contract Guardian compares three accounts of the same API — the spec, what the service actually returns, and what the docs promise — and classifies every difference as breaking, behavioral, undocumented, a docs error, or a deprecation. Nothing is called breaking without naming who breaks and how.\n\nEvery weekday at noon it checks the surfaces you list and posts only the drift that is new, staying silent when nothing moved. Mention it in Slack with an endpoint, a spec or a response to check one surface, or ask for a changelog, migration notes with before-and-after examples, and doc corrections.\n\nIt sends only GET, HEAD and OPTIONS requests, and only to the hosts you configure. It reads specs from Postman and docs from Notion when connected. It writes a drift ledger and report files to your app's storage; publishing a report waits for someone in the thread to approve, and the scheduled check never publishes.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/api-contract-guardian",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-10-13",
+            "official": true
+        },
+        {
+            "slug": "browser-qa-runner",
+            "name": "Browser QA Runner",
+            "category": "engineering",
+            "tagline": "Walks your sign-in and checkout flows in a real browser every night, and drafts a reproducible bug report for what broke.",
+            "description": "Browser QA Runner writes each flow as steps with an expected outcome, walks them in a cloud browser over Browser Use, and on any mismatch captures a screenshot, the exact console text and the failed requests. Each failure is retried once, so a flaky result is labelled flaky rather than filed.\n\nEvery night at 06:00 it runs your standing flows against staging and posts one line per flow to Slack. Mention it after a deploy to check specific flows, or paste a bug to reproduce. Consistent failures are reduced to a minimal reproduction and deduplicated into one report per defect, checked against open Linear issues when Linear is connected.\n\nIt signs in with a test account you configure, whose password is sent to your AI provider, and uses test cards only. It stops to ask before a form that creates a real record, spends money or sends a message. Filing a bug report writes a file to your app's storage and waits for someone in the thread to approve; the nightly run never files.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/browser-qa-runner",
+            "integrations": [
+                "slack"
+            ],
+            "published_at": "2026-10-13",
+            "official": true
         }
     ]
 }
