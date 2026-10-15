@@ -27,7 +27,6 @@ class RecordDriftTool implements Tool
      */
     public function handle(Request $request): string
     {
-        // ponytail: one JSON file on the default disk; move to a table if runs ever overlap.
         $ledger = Storage::json(static::LEDGER) ?? [];
 
         $drift = [
