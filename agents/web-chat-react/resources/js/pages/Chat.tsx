@@ -1,0 +1,206 @@
+import { Head, InfiniteScroll, router } from '@inertiajs/react';
+import { Chat as ConverseChat } from '@laravel/converse-react';
+import type { ChatPayload, ChatRenderProps } from '@laravel/converse-react';
+import { useState } from 'react';
+import { ApprovalCard } from '@/components/chat/approval-card';
+import { ChatMessage } from '@/components/chat/chat-message';
+import { PromptForm } from '@/components/chat/prompt-form';
+import { SiteHeader } from '@/components/chat/site-header';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import {
+    Empty,
+    EmptyContent,
+    EmptyDescription,
+    EmptyHeader,
+    EmptyTitle,
+} from '@/components/ui/empty';
+import {
+    MessageScroller,
+    MessageScrollerButton,
+    MessageScrollerContent,
+    MessageScrollerItem,
+    MessageScrollerProvider,
+    MessageScrollerViewport,
+} from '@/components/ui/message-scroller';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import type { Conversation } from '@/types';
+
+const suggestions = [
+    { label: 'Plan a weekend', prompt: 'Plan a weekend in Lisbon for me.' },
+    {
+        label: 'Check the weather',
+        prompt: 'What is the weather in Tokyo this week?',
+    },
+    {
+        label: "What's new in Laravel",
+        prompt: 'Search the web for the latest Laravel release and summarize what is new.',
+    },
+    {
+        label: 'Remember something',
+        prompt: 'Remember that our team deploys on Laravel Cloud.',
+    },
+];
+
+type ChatPageProps = {
+    chat: ChatPayload;
+    conversations: Conversation[];
+};
+
+export default function Chat({ chat, conversations }: ChatPageProps) {
+    const title =
+        conversations.find(({ id }) => id === chat.threadId)?.title ?? 'Chat';
+
+    return (
+        <TooltipProvider>
+            <Head title={title} />
+            <div className="flex h-svh flex-col">
+                <SiteHeader
+                    title={title}
+                    conversations={conversations}
+                    activeId={chat.threadId}
+                />
+                <ConverseChat
+                    key={chat.threadId}
+                    chat={chat}
+                    anchorPrompts={false}
+                    pollInterval={2000}
+                    onFinish={() => router.reload({ only: ['conversations'] })}
+                >
+                    {(props) => <ChatBody {...props} />}
+                </ConverseChat>
+            </div>
+        </TooltipProvider>
+    );
+}
+
+function ChatBody({
+    messages,
+    streaming,
+    error,
+    can,
+    send,
+    approve,
+    reject,
+    retry,
+    cancel,
+    clearError,
+    composer,
+    isAwaitingContent,
+    infiniteScrollProps,
+}: ChatRenderProps) {
+    const [isDeciding, setIsDeciding] = useState(false);
+
+    function decide(decision: Promise<void>): void {
+        setIsDeciding(true);
+        void decision.finally(() => setIsDeciding(false));
+    }
+
+    const lastMessage = messages.at(-1);
+    const pendingApproval = can.approve ? lastMessage?.approvals[0] : undefined;
+
+    return (
+        <div className="mx-auto flex min-h-0 w-full flex-1 flex-col">
+            {messages.length === 0 ? (
+                <div className="flex flex-1 items-center justify-center p-6">
+                    <Empty>
+                        <EmptyHeader>
+                            <EmptyTitle>What can I help with?</EmptyTitle>
+                            <EmptyDescription>
+                                Ask anything. It can check the weather, search
+                                the web, and remember things for everyone.
+                            </EmptyDescription>
+                        </EmptyHeader>
+                        <EmptyContent>
+                            <div className="flex flex-wrap justify-center gap-2">
+                                {suggestions.map((suggestion) => (
+                                    <Button
+                                        key={suggestion.label}
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={() =>
+                                            void send(suggestion.prompt)
+                                        }
+                                    >
+                                        {suggestion.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        </EmptyContent>
+                    </Empty>
+                </div>
+            ) : (
+                <MessageScrollerProvider autoScroll>
+                    <MessageScroller className="flex-1">
+                        <MessageScrollerViewport preserveScrollOnPrepend>
+                            <MessageScrollerContent className="mx-auto w-full max-w-2xl px-6 py-6">
+                                <InfiniteScroll
+                                    {...infiniteScrollProps!}
+                                    className="flex flex-col gap-6"
+                                    loading={
+                                        <p className="mx-auto text-xs text-muted-foreground">
+                                            Loading older messages…
+                                        </p>
+                                    }
+                                >
+                                    {messages.map((message) => (
+                                        <MessageScrollerItem
+                                            key={message.id}
+                                            messageId={message.id}
+                                            scrollAnchor={
+                                                message.role === 'user'
+                                            }
+                                        >
+                                            <ChatMessage
+                                                message={message}
+                                                isAwaitingContent={isAwaitingContent(
+                                                    message,
+                                                )}
+                                                onRetry={
+                                                    can.retry &&
+                                                    message.id ===
+                                                        lastMessage?.id
+                                                        ? () => void retry()
+                                                        : undefined
+                                                }
+                                            />
+                                        </MessageScrollerItem>
+                                    ))}
+                                </InfiniteScroll>
+                            </MessageScrollerContent>
+                            {pendingApproval && (
+                                <ApprovalCard
+                                    approval={pendingApproval}
+                                    isDeciding={isDeciding || streaming}
+                                    onApprove={(id) => decide(approve(id))}
+                                    onReject={(id) => decide(reject(id))}
+                                />
+                            )}
+                        </MessageScrollerViewport>
+                        <MessageScrollerButton />
+                    </MessageScroller>
+                </MessageScrollerProvider>
+            )}
+
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-6 pb-6">
+                {error && (
+                    <Alert
+                        variant="destructive"
+                        className="cursor-pointer"
+                        onClick={clearError}
+                    >
+                        <AlertTitle>Request failed</AlertTitle>
+                        <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                )}
+                <PromptForm
+                    draft={composer.draft}
+                    isBusy={streaming}
+                    onDraftChange={composer.setDraft}
+                    onSubmit={() => composer.submit()}
+                    onStop={() => void cancel()}
+                />
+            </div>
+        </div>
+    );
+}
