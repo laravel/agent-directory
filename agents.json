@@ -191,6 +191,48 @@
             ],
             "published_at": "2026-10-13",
             "official": true
+        },
+        {
+            "slug": "web-chat-react",
+            "name": "Web Chat (React)",
+            "category": "planning",
+            "tagline": "A streaming chat page for your Laravel app, built on Inertia and React, that remembers each conversation and plans trips around the weather.",
+            "description": "Web Chat (React) puts an assistant on a page of your own app. Messages stream in as the agent thinks, past conversations stay in a sidebar you can reopen or delete, and each one is filed under the signed-in user or the guest's session.\n\nIt can check live weather and search the web, citing what it relied on. Long-term memory is shared with everyone who talks to it, and saving a memory waits for you to approve it. It never stores passwords, tokens or anything personal to one user.\n\nIt is built on the blank React starter kit, so the chat page, components and routes are ordinary files you can restyle or move.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/web-chat-react",
+            "published_at": "2026-10-20",
+            "official": true
+        },
+        {
+            "slug": "web-chat-vue",
+            "name": "Web Chat (Vue)",
+            "category": "planning",
+            "tagline": "A streaming chat page for your Laravel app, built on Inertia and Vue, that remembers each conversation and plans trips around the weather.",
+            "description": "Web Chat (Vue) puts an assistant on a page of your own app. Messages stream in as the agent thinks, past conversations stay in a sidebar you can reopen or delete, and each one is filed under the signed-in user or the guest's session.\n\nIt can check live weather and search the web, citing what it relied on. Long-term memory is shared with everyone who talks to it, and saving a memory waits for you to approve it. It never stores passwords, tokens or anything personal to one user.\n\nIt is built on the blank Vue starter kit, so the chat page, components and routes are ordinary files you can restyle or move.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/web-chat-vue",
+            "published_at": "2026-10-20",
+            "official": true
+        },
+        {
+            "slug": "web-chat-api",
+            "name": "Web Chat API",
+            "category": "planning",
+            "tagline": "The same assistant as a plain JSON API: send a message, stream the reply as server-sent events, and bring your own frontend.",
+            "description": "Web Chat API serves the assistant with no frontend and no session. You post a message, stream the turn back as AG-UI events over server-sent events, and cancel a turn that runs too long. Two more routes read a conversation back and delete it.\n\nIt can check live weather and search the web, citing what it relied on. Long-term memory is shared with everyone who talks to it, and saving a memory waits for you to approve it. It never stores passwords, tokens or anything personal to one user.\n\nAnyone may call the API until you add authentication middleware. Until then every caller is a guest sharing one owner, so a conversation is readable by anyone who knows its thread ID.",
+            "author": {
+                "name": "Laravel",
+                "handle": "laravel"
+            },
+            "repository": "https://github.com/laravel/agent-directory/tree/production/agents/web-chat-api",
+            "published_at": "2026-10-20",
+            "official": true
         }
     ]
 }
