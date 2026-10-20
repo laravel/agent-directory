@@ -11,6 +11,17 @@ return [
     | bots use. Each entry names a connection along with its own credentials,
     | and a single platform may appear multiple times with its own tokens.
     |
+    | Web connections serve a chat in your own pages instead. Each one gets a
+    | route at "/converse/{bot}/{connection}", wrapped in the middleware you
+    | list, which should authenticate the user the conversation belongs to.
+    |
+    | While a run is live, its stream pings every "stream_heartbeat" seconds,
+    | so a closed tab frees its worker quickly. Set it to zero to stop it.
+    |
+    | A stream holds a worker for as long as its run is live. Set "transport"
+    | to "poll" and the browser asks for new events every "poll_interval"
+    | seconds instead, so that no request waits for the run to finish.
+    |
     */
 
     'connections' => [
@@ -27,13 +38,24 @@ return [
             'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
         ],
 
-        'whatsapp' => [
-            'driver' => 'whatsapp',
-            'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
-            'app_secret' => env('WHATSAPP_APP_SECRET'),
-            'webhook_secret' => env('WHATSAPP_WEBHOOK_SECRET'),
-            'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
-            'api_version' => env('WHATSAPP_API_VERSION', 'v25.0'),
+        'github' => [
+            'driver' => 'github',
+            'app_id' => env('GITHUB_APP_ID'),
+            'private_key' => env('GITHUB_PRIVATE_KEY'),
+            'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
+            'base_url' => env('GITHUB_API_URL', 'https://api.github.com'),
+        ],
+
+        'web' => [
+            'driver' => 'web',
+            'middleware' => ['web', 'auth'],
+            'queue' => env('CONVERSE_WEB_QUEUE', true),
+            'run_timeout' => env('CONVERSE_WEB_RUN_TIMEOUT', 60),
+            'idle_timeout' => env('CONVERSE_WEB_IDLE_TIMEOUT', 30),
+            'transport' => env('CONVERSE_WEB_TRANSPORT', 'stream'),
+            'stream_interval' => env('CONVERSE_WEB_STREAM_INTERVAL', 0.1),
+            'stream_heartbeat' => env('CONVERSE_WEB_STREAM_HEARTBEAT', 2),
+            'poll_interval' => env('CONVERSE_WEB_POLL_INTERVAL', 2),
         ],
 
     ],
