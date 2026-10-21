@@ -36,7 +36,7 @@
         "@laravel/vite-plugin-wayfinder": "^0.1.10",
         "@types/node": "^22.13.5",
         "@vitejs/plugin-vue": "^6.0.0",
-        "vite-plus": "0.3.0",
+        "vite-plus": "1.1.0",
         "vue-tsc": "^3.3.0"
     },
     "optionalDependencies": {
