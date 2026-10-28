@@ -25,8 +25,8 @@ class SlackHandler implements HandlesActions, HandlesCommands, HandlesReactions
      */
     public function handleCommand(Command $command): void
     {
-        if ($command->command() !== 'poll') {
-            $command->thread()->sendEphemeral(Markdown::make("Unknown command [/{$command->command()}]. ".self::USAGE));
+        if ($command->name() !== 'poll') {
+            $command->thread()->sendEphemeral(Markdown::make("Unknown command [/{$command->name()}]. ".self::USAGE));
 
             return;
         }

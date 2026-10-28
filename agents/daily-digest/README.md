@@ -47,12 +47,17 @@ Then fill in `.env`:
 OPENAI_API_KEY=        # the default provider in config/ai.php
 
 LINEAR_API_KEY=
-
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
 ```
 
-Point your Slack app's Event Subscriptions at `https://your-app/converse/daily-digest/slack`, invite the bot to `#feedback`, and change the channel or the time in `routes/bot.php` if you want them elsewhere. `composer dev` runs the server and a queue worker; the digest also needs the scheduler, so run `php artisan schedule:work` beside it (or a cron entry in production).
+Then, connect Slack. The bot is already registered on the `slack` connection in `routes/bot.php`, so run the `converse:setup` Artisan command:
+
+```bash
+php artisan converse:setup slack
+```
+
+The command walks you through creating the Slack App, writes its credentials to your `.env` file, and points the Slack App at `/converse/daily-digest/slack`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the command wrote to your environment and run the command again with the deployed URL. You should also run it again whenever the URL changes.
+
+Invite the bot to `#feedback`, and change the channel or the time in `routes/bot.php` if you want them elsewhere. `composer dev` runs the server and a queue worker; the digest also needs the scheduler, so run `php artisan schedule:work` beside it (or a cron entry in production).
 
 ```bash
 composer dev

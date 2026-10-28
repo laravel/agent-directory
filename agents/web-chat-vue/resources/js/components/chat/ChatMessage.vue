@@ -2,6 +2,7 @@
 import { promptAttribute } from '@laravel/converse-vue';
 import type {
     ChatDataPart,
+    ChatFilePart,
     ChatMessage as ChatMessageData,
     ChatMessagePart,
     ChatReasoningPart,
@@ -9,6 +10,7 @@ import type {
 } from '@laravel/converse-vue';
 import { computed } from 'vue';
 import MessageActions from '@/components/chat/MessageActions.vue';
+import FilesPart from '@/components/chat/parts/FilesPart.vue';
 import ProviderToolPart from '@/components/chat/parts/ProviderToolPart.vue';
 import ReasoningPart from '@/components/chat/parts/ReasoningPart.vue';
 import SourcesPart from '@/components/chat/parts/SourcesPart.vue';
@@ -34,6 +36,11 @@ const props = defineProps<{
 const isStreaming = computed(() => props.message.status === 'streaming');
 const blocks = computed(() => groupParts(props.message.parts));
 const lastPart = computed(() => props.message.parts.at(-1));
+const files = computed(() =>
+    props.message.parts.filter(
+        (part): part is ChatFilePart => part.type === 'file',
+    ),
+);
 
 /**
  * Text splits the steps into runs, and each run of steps gets its own Trace.
@@ -145,12 +152,10 @@ function isShowingProgress(part?: ChatMessagePart): boolean {
 
 <template>
     <Message v-if="message.role === 'user'" align="end">
-        <MessageContent>
-            <Bubble align="end" variant="muted">
-                <BubbleContent
-                    v-bind="{ [promptAttribute]: '' }"
-                    class="whitespace-pre-wrap"
-                >
+        <MessageContent v-bind="{ [promptAttribute]: '' }">
+            <FilesPart :files="files" />
+            <Bubble v-if="message.content" align="end" variant="muted">
+                <BubbleContent class="whitespace-pre-wrap">
                     {{ message.content }}
                 </BubbleContent>
             </Bubble>

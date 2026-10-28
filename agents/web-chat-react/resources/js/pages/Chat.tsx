@@ -64,7 +64,6 @@ export default function Chat({ chat, conversations }: ChatPageProps) {
                     key={chat.threadId}
                     chat={chat}
                     anchorPrompts={false}
-                    pollInterval={2000}
                     onFinish={() => router.reload({ only: ['conversations'] })}
                 >
                     {(props) => <ChatBody {...props} />}
@@ -195,8 +194,13 @@ function ChatBody({
                 )}
                 <PromptForm
                     draft={composer.draft}
+                    files={composer.files}
+                    rejectedFiles={composer.rejectedFiles}
+                    accept={composer.accept}
                     isBusy={streaming}
                     onDraftChange={composer.setDraft}
+                    onAddFiles={composer.addFiles}
+                    onRemoveFile={composer.removeFile}
                     onSubmit={() => composer.submit()}
                     onStop={() => void cancel()}
                 />

@@ -46,12 +46,19 @@ OPENAI_API_KEY=        # the default provider in config/ai.php
 NOTION_TOKEN=
 TYPEFULLY_API_KEY=
 RESEND_API_KEY=
-
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
 ```
 
-The three service tokens are each optional — leave one out and its deliverables fall back to text. Point your Slack app's Event Subscriptions at `https://your-app/converse/marketing-team/slack`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+The three service tokens are each optional — leave one out and its deliverables fall back to text.
+
+Then, connect Slack. The bot is already registered on the `slack` connection in `routes/bot.php`, so run the `converse:setup` Artisan command:
+
+```bash
+php artisan converse:setup slack
+```
+
+The command walks you through creating the Slack App, writes its credentials to your `.env` file, and points the Slack App at `/converse/marketing-team/slack`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the command wrote to your environment and run the command again with the deployed URL. You should also run it again whenever the URL changes.
+
+Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
 
 ```bash
 composer dev

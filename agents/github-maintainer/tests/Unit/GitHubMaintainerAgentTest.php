@@ -5,6 +5,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\Skills\Skill;
 use Laravel\Ai\Tools\LoadSkill;
+use Laravel\Ai\Tools\Request as ToolRequest;
 use Laravel\Converse\Bot;
 use Laravel\Converse\BotRegistrar;
 use Laravel\Converse\Enums\Emoji;
@@ -25,11 +26,11 @@ beforeEach(function () {
                 'capabilities' => ['tools' => new stdClass],
                 'serverInfo' => ['name' => 'github', 'version' => '1.0.0'],
             ],
-            'tools/list' => ['tools' => [[
-                'name' => 'get_file_contents',
-                'description' => 'Read a file from a repository.',
+            'tools/list' => ['tools' => array_map(fn (string $name) => [
+                'name' => $name,
+                'description' => "GitHub's {$name} tool.",
                 'inputSchema' => ['type' => 'object', 'properties' => new stdClass],
-            ]]],
+            ], ['get_file_contents', 'push_files', 'merge_pull_request', 'delete_file'])],
             default => new stdClass,
         },
     ]));
@@ -68,6 +69,16 @@ it('keeps the audit independent of the work it reviews', function () {
 it('keeps merging with the person', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
         ->toContain('It is never merged');
+});
+
+it('waits for approval before merging or deleting, and works the branch freely', function () {
+    $tools = collect((new GitHubMaintainerAgent)->tools());
+    $request = new ToolRequest([]);
+
+    expect($tools['get_file_contents']->shouldRequestApproval($request))->toBeNull();
+    expect($tools['push_files']->shouldRequestApproval($request))->toBeNull();
+    expect($tools['merge_pull_request']->shouldRequestApproval($request))->not->toBeNull();
+    expect($tools['delete_file']->shouldRequestApproval($request))->not->toBeNull();
 });
 
 it('asks GitHub for only the toolsets the pipeline uses', function () {

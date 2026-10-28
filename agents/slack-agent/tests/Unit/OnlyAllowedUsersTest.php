@@ -10,7 +10,7 @@ function poll(string $user): Command
 {
     return new Command(
         thread: new Thread('slack', 'C0123456789'),
-        command: 'poll',
+        name: 'poll',
         user: new User($user, name: 'Jane'),
         text: 'Ship on Friday? | Yes | No',
     );

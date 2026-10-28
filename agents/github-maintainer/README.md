@@ -39,10 +39,10 @@ Converse::agent('github-maintainer', GitHubMaintainerAgent::class)
     ->hourlyAt(15);
 ```
 
-- `app/Ai/Agents/GitHubMaintainerAgent.php` is the maintainer. It implements `HasSkills`, and its tools come straight from `Mcp::client('github')->tools()`.
+- `app/Ai/Agents/GitHubMaintainerAgent.php` is the maintainer. It implements `HasSkills`, and its tools come from `Mcp::client('github')->tools()`, with `merge_pull_request` and `delete_file` held for approval.
 - Each skill is a `SKILL.md` in `resources/skills`, loaded only when the agent reaches that step; the routing lives in `resources/views/instructions/github-maintainer.blade.php`.
 
-**What it will and will not do.** Every change lands as a draft pull request on a branch prefixed `maintainer/`. It cannot run your test suite — CI on the pull request is the gate. Merging, closing an issue, and releasing stay with you.
+**What it will and will not do.** Every change lands as a draft pull request on a branch prefixed `maintainer/`. It cannot run your test suite — CI on the pull request is the gate. Merging, closing an issue, and releasing stay with you: should it ever reach for the merge or delete tools, it posts an approval card in the thread and waits for the person who asked.
 
 ## Setup
 
@@ -60,12 +60,17 @@ GITHUB_REPO=owner/repo
 # GITHUB_BRANCH_PREFIX=maintainer/
 # GITHUB_REVIEW_CHANNEL=#code-review
 # GITHUB_MCP_TOOLSETS=repos,issues,pull_requests,actions
-
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
 ```
 
-Point your Slack app's Event Subscriptions at `https://your-app/converse/github-maintainer/slack`, subscribe to `app_mention`, and invite the bot to the review channel. `composer dev` runs the server and a queue worker; the hourly sweep also needs the scheduler, so run `php artisan schedule:work` beside it (or a cron entry in production).
+Then, connect Slack. The bot is already registered on the `slack` connection in `routes/bot.php`, so run the `converse:setup` Artisan command:
+
+```bash
+php artisan converse:setup slack
+```
+
+The command walks you through creating the Slack App, writes its credentials to your `.env` file, and points the Slack App at `/converse/github-maintainer/slack`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the command wrote to your environment and run the command again with the deployed URL. You should also run it again whenever the URL changes.
+
+Invite the bot to the review channel. `composer dev` runs the server and a queue worker; the hourly sweep also needs the scheduler, so run `php artisan schedule:work` beside it (or a cron entry in production).
 
 ```bash
 composer dev

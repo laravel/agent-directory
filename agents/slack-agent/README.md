@@ -83,12 +83,20 @@ Then fill in `.env`:
 
 ```dotenv
 OPENAI_API_KEY=        # the default provider in config/ai.php
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
 SLACK_ALLOWED_USERS=  # optional, comma separated member IDs; empty allows everyone
 ```
 
-In your Slack app, point Event Subscriptions, Interactivity, and the `/poll` slash command at `https://your-app/converse/slack-agent/slack`, and subscribe to `app_mention`, `message.im`, `message.channels`, and `reaction_added`. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+Then, connect Slack. The bot is already registered on the `slack` connection in `routes/bot.php`, so run the `converse:setup` Artisan command:
+
+```bash
+php artisan converse:setup slack
+```
+
+The command walks you through creating the Slack App, writes its credentials to your `.env` file, and points the Slack App at `/converse/slack-agent/slack`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the command wrote to your environment and run the command again with the deployed URL. You should also run it again whenever the URL changes.
+
+The command does not create slash commands, so you should add `/poll` on your Slack App's **Slash Commands** page, with the same `/converse/slack-agent/slack` URL. Running the command again points it at the new URL as well.
+
+Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
 
 ```bash
 composer dev

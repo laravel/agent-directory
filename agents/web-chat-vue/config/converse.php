@@ -13,10 +13,15 @@ return [
     |
     | Web connections serve a chat in your own pages instead. Each one gets a
     | route at "/converse/{bot}/{connection}", wrapped in the middleware you
-    | list, which should authenticate the user the conversation belongs to.
+    | list, and reads the signed in user from its "guard", or from your
+    | default guard when "guard" is null. Set "guests" to let visitors chat.
     |
-    | While a run is live, its stream pings every "heartbeat" seconds so that
-    | a closed tab frees its worker quickly. Set it to zero to stop pinging.
+    | While a run is live, its stream pings every "stream_heartbeat" seconds,
+    | so a closed tab frees its worker quickly. Set it to zero to stop it.
+    |
+    | A stream holds a worker for as long as its run is live. Set "transport"
+    | to "poll" and the browser asks for new events every "poll_interval"
+    | seconds instead, so that no request waits for the run to finish.
     |
     */
 
@@ -34,16 +39,26 @@ return [
             'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
         ],
 
+        'github' => [
+            'driver' => 'github',
+            'app_id' => env('GITHUB_APP_ID'),
+            'private_key' => env('GITHUB_PRIVATE_KEY'),
+            'webhook_secret' => env('GITHUB_WEBHOOK_SECRET'),
+            'base_url' => env('GITHUB_API_URL', 'https://api.github.com'),
+        ],
+
         'web' => [
             'driver' => 'web',
-            'middleware' => ['web'],
+            'middleware' => ['web', 'throttle:60,1'],
+            'guard' => env('CONVERSE_WEB_GUARD'),
             'guests' => env('CONVERSE_WEB_GUESTS', true),
             'queue' => env('CONVERSE_WEB_QUEUE', true),
             'run_timeout' => env('CONVERSE_WEB_RUN_TIMEOUT', 60),
             'idle_timeout' => env('CONVERSE_WEB_IDLE_TIMEOUT', 30),
-            'poll_milliseconds' => env('CONVERSE_WEB_POLL_MILLISECONDS', 100),
-            'heartbeat' => env('CONVERSE_WEB_HEARTBEAT', 2),
             'transport' => env('CONVERSE_WEB_TRANSPORT', 'stream'),
+            'stream_interval' => env('CONVERSE_WEB_STREAM_INTERVAL', 0.1),
+            'stream_heartbeat' => env('CONVERSE_WEB_STREAM_HEARTBEAT', 2),
+            'poll_interval' => env('CONVERSE_WEB_POLL_INTERVAL', 2),
         ],
 
     ],
@@ -105,7 +120,9 @@ return [
     | own filesystem disk unless you point it somewhere else.
     |
     | Keep that disk private: these are files your users uploaded. Media types
-    | outside the allow-list below are discarded rather than staged.
+    | outside the allow-list below are discarded rather than staged. A web
+    | chat shows staged files through signed links that expire after "url_ttl"
+    | seconds.
     |
     */
 
@@ -115,6 +132,7 @@ return [
         'max_bytes' => env('CONVERSE_ATTACHMENTS_MAX_BYTES', 10485760),
         'max_files' => env('CONVERSE_ATTACHMENTS_MAX_FILES', 5),
         'timeout' => env('CONVERSE_ATTACHMENTS_TIMEOUT', 30),
+        'url_ttl' => env('CONVERSE_ATTACHMENTS_URL_TTL', 86400),
 
         'mime_types' => [
             'image/jpeg',
@@ -146,6 +164,7 @@ return [
         'dedupe_ttl' => env('CONVERSE_PROCESSING_DEDUPE_TTL', 86400),
         'approval_ttl' => env('CONVERSE_PROCESSING_APPROVAL_TTL', 3600),
         'max_attempts' => env('CONVERSE_PROCESSING_MAX_ATTEMPTS', 3),
+        'rate_limit_wait' => env('CONVERSE_PROCESSING_RATE_LIMIT_WAIT', 5),
     ],
 
     /*
@@ -154,8 +173,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Card buttons with a callback URL deliver each click there as a signed POST
-    | request from your queue. The signing secret falls back to the app key,
-    | and the queue falls back to the queue connection configured above.
+    | request from your queue. The signing secret is required and should not
+    | be your app key. The queue falls back to the connection defined above.
     |
     */
 

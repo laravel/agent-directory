@@ -12,7 +12,7 @@ it('starts a poll from a slash command', function () {
 
     Converse::incoming('slack-agent', new Command(
         thread: new Thread('slack', 'C0123456789'),
-        command: 'poll',
+        name: 'poll',
         user: new User('U0000001', name: 'Jane'),
         text: 'Ship on Friday? | Yes | No',
     ));
@@ -27,7 +27,7 @@ it('tallies votes when a button is clicked', function () {
 
     Converse::incoming('slack-agent', new Command(
         thread: $thread,
-        command: 'poll',
+        name: 'poll',
         user: new User('U0000001', name: 'Jane'),
         text: 'Ship on Friday? | Yes | No',
     ));
@@ -55,7 +55,7 @@ it('rejects a poll with fewer than two options', function () {
 
     Converse::incoming('slack-agent', new Command(
         thread: new Thread('slack', 'C0123456789'),
-        command: 'poll',
+        name: 'poll',
         user: new User('U0000001', name: 'Jane'),
         text: 'Ship on Friday? | Yes',
     ));

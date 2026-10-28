@@ -148,7 +148,12 @@ const pendingApproval = computed(() =>
             </Alert>
             <PromptForm
                 v-model:draft="thread.composer.draft"
+                :files="thread.composer.files"
+                :rejected-files="thread.composer.rejectedFiles"
+                :accept="thread.composer.accept"
                 :is-busy="thread.streaming"
+                @add-files="thread.composer.addFiles"
+                @remove-file="thread.composer.removeFile"
                 @submit="thread.composer.submit()"
                 @stop="void thread.cancel()"
             />
