@@ -28,16 +28,18 @@ Then fill in `.env`:
 
 ```dotenv
 OPENAI_API_KEY=        # the default provider in config/ai.php
-
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
-
-TELEGRAM_BOT_TOKEN=
-TELEGRAM_BOT_USERNAME=
-TELEGRAM_WEBHOOK_SECRET=
 ```
 
-Point your Slack app's Event Subscriptions at `https://your-app/converse/weather/slack` and your Telegram webhook at `https://your-app/converse/weather/telegram`. Either connection alone is enough — leave the other's variables blank. Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
+Then, connect either platform, or both. The bot is already registered on the `slack` and `telegram` connections in `routes/bot.php`, so run the `converse:setup` Artisan command for each:
+
+```bash
+php artisan converse:setup slack
+php artisan converse:setup telegram
+```
+
+Each command walks you through creating the Slack App or the Telegram bot, writes its credentials to your `.env` file, and points the platform at `/converse/weather/slack` or `/converse/weather/telegram`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the commands wrote to your environment and run them again with the deployed URL. You should also run them again whenever the URL changes. Either connection alone is enough.
+
+Run a queue worker; Converse acknowledges webhooks immediately and does the work on the queue.
 
 ```bash
 composer dev

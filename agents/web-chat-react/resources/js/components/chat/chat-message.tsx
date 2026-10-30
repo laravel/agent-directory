@@ -1,12 +1,14 @@
 import { promptAttribute } from '@laravel/converse-react';
 import type {
     ChatDataPart,
+    ChatFilePart,
     ChatMessage as ChatMessageData,
     ChatMessagePart,
     ChatReasoningPart,
     ChatToolPart,
 } from '@laravel/converse-react';
 import { MessageActions } from '@/components/chat/message-actions';
+import { FilesPart } from '@/components/chat/parts/files-part';
 import { ProviderToolPart } from '@/components/chat/parts/provider-tool-part';
 import { ReasoningPart } from '@/components/chat/parts/reasoning-part';
 import { SourcesPart } from '@/components/chat/parts/sources-part';
@@ -35,15 +37,20 @@ export function ChatMessage({
     if (message.role === 'user') {
         return (
             <Message align="end">
-                <MessageContent>
-                    <Bubble align="end" variant="muted">
-                        <BubbleContent
-                            {...{ [promptAttribute]: '' }}
-                            className="whitespace-pre-wrap"
-                        >
-                            {message.content}
-                        </BubbleContent>
-                    </Bubble>
+                <MessageContent {...{ [promptAttribute]: '' }}>
+                    <FilesPart
+                        files={message.parts.filter(
+                            (part): part is ChatFilePart =>
+                                part.type === 'file',
+                        )}
+                    />
+                    {message.content && (
+                        <Bubble align="end" variant="muted">
+                            <BubbleContent className="whitespace-pre-wrap">
+                                {message.content}
+                            </BubbleContent>
+                        </Bubble>
+                    )}
                 </MessageContent>
             </Message>
         );

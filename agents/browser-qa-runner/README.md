@@ -53,12 +53,17 @@ QA_PASSWORD=                # sent to your AI provider so the agent can sign in
 
 BROWSER_USE_API_KEY=        # from cloud.browser-use.com
 LINEAR_API_KEY=             # optional: check Linear for existing issues
-
-SLACK_BOT_TOKEN=
-SLACK_WEBHOOK_SECRET=
 ```
 
-Point your Slack app's Event Subscriptions at `https://your-app/converse/browser-qa-runner/slack`, subscribe to `app_mention`, and invite the bot to the channel. Bug reports go to the default filesystem disk; set `FILESYSTEM_DISK=s3` in production so they outlive a deploy.
+Then, connect Slack. The bot is already registered on the `slack` connection in `routes/bot.php`, so run the `converse:setup` Artisan command:
+
+```bash
+php artisan converse:setup slack
+```
+
+The command walks you through creating the Slack App, writes its credentials to your `.env` file, and points the Slack App at `/converse/browser-qa-runner/slack`. It asks for your application's public HTTPS URL: your deployed domain or, while developing, a tunnel such as [Expose](https://expose.dev), [ngrok](https://ngrok.com), or [Cloudflare Tunnel](https://developers.cloudflare.com/tunnel/) in front of `composer dev`. Once you deploy, add the variables the command wrote to your environment and run the command again with the deployed URL. You should also run it again whenever the URL changes.
+
+Invite the bot to the channel. Bug reports go to the default filesystem disk; set `FILESYSTEM_DISK=s3` in production so they outlive a deploy.
 
 ```bash
 composer dev

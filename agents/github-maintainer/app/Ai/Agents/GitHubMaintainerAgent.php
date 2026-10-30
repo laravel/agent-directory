@@ -12,6 +12,7 @@ use Laravel\Ai\Contracts\HasSkills;
 use Laravel\Ai\Contracts\HasTools;
 use Laravel\Ai\Contracts\Tool;
 use Laravel\Ai\Promptable;
+use Laravel\Ai\Tools\McpTool;
 use Laravel\Mcp\Facades\Mcp;
 use Stringable;
 
@@ -21,6 +22,11 @@ use Stringable;
 class GitHubMaintainerAgent implements Agent, Conversational, HasSkills, HasTools
 {
     use Promptable, RemembersConversations;
+
+    /**
+     * The GitHub tools a person should own the outcome of, which run only once someone approves them in the thread.
+     */
+    protected const array REQUIRES_APPROVAL = ['merge_pull_request', 'delete_file'];
 
     /**
      * Get the instructions that the agent should follow.
@@ -50,6 +56,9 @@ class GitHubMaintainerAgent implements Agent, Conversational, HasSkills, HasTool
      */
     public function tools(): iterable
     {
-        return Mcp::client('github')->tools();
+        return Mcp::client('github')->tools()
+            ->mapInto(McpTool::class)
+            ->map(fn (McpTool $tool, string $name): McpTool => in_array($name, self::REQUIRES_APPROVAL, true) ? $tool->requireApproval() : $tool)
+            ->all();
     }
 }
