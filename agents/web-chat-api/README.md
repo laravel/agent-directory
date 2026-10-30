@@ -34,6 +34,8 @@ Turns run on your queue, so a queue worker must be running. To continue a conver
 
 Anyone may call the API until you add middleware to the `api` connection. A caller that no middleware authenticates is a guest, and every guest shares one owner, so a conversation is reachable by anyone who knows its `threadId`. To give each caller their own conversations, add authentication middleware, such as `auth:sanctum`, to the connection's `middleware` array. Converse then files each conversation under the authenticated user.
 
+Converse limits each caller to 10 messages a minute with each bot, and all guests on one IP address to 30 a minute together. A message over that limit gets a `429` response with the `rate_limited` code and a `Retry-After` header. Each caller may also have 3 turns running at once, set by the connection's `concurrent_turns` option, and a message beyond that gets a `429` response with the `concurrent_turn_limit` code. To change the per-minute limit, define the `converse-send` rate limiter in your `AppServiceProvider`. Do not add `throttle` to the connection's `middleware`, because it would also limit the stream and cancel routes.
+
 ## Getting Started
 
 To get started, create a new application using Composer:

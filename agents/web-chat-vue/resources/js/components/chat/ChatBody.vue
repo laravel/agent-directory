@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { InfiniteScroll } from '@inertiajs/vue3';
 import type { ChatSlotProps } from '@laravel/converse-vue';
-import { computed, ref } from 'vue';
+import { computed, onWatcherCleanup, ref, watch } from 'vue';
 import ApprovalCard from '@/components/chat/ApprovalCard.vue';
 import ChatMessage from '@/components/chat/ChatMessage.vue';
 import PromptForm from '@/components/chat/PromptForm.vue';
@@ -52,7 +52,38 @@ function decide(decision: Promise<void>): void {
 
 const lastMessage = computed(() => props.thread.messages.at(-1));
 const pendingApproval = computed(() =>
-    props.thread.can.approve ? lastMessage.value?.approvals[0] : undefined,
+    props.thread.can.approve
+        ? lastMessage.value?.approvals.find(
+              ({ id }) => !props.thread.decisions[id],
+          )
+        : undefined,
+);
+
+const now = ref(Date.now());
+
+watch(
+    () => props.thread.waitingUntil,
+    (until) => {
+        if (until === null) {
+            return;
+        }
+
+        now.value = Date.now();
+
+        const timer = setInterval(() => (now.value = Date.now()), 1000);
+
+        onWatcherCleanup(() => clearInterval(timer));
+    },
+    { immediate: true },
+);
+
+const secondsToWait = computed(() =>
+    props.thread.waitingUntil === null
+        ? 0
+        : Math.max(
+              0,
+              Math.ceil((props.thread.waitingUntil - now.value) / 1000),
+          ),
 );
 </script>
 
@@ -138,7 +169,16 @@ const pendingApproval = computed(() =>
 
         <div class="mx-auto flex w-full max-w-2xl flex-col gap-2 px-6 pb-6">
             <Alert
-                v-if="thread.error"
+                v-if="thread.errorCode === 'rate_limited' && secondsToWait > 0"
+            >
+                <AlertTitle>Slow down</AlertTitle>
+                <AlertDescription>
+                    Your message sends in {{ secondsToWait }}
+                    {{ secondsToWait === 1 ? 'second' : 'seconds' }}.
+                </AlertDescription>
+            </Alert>
+            <Alert
+                v-else-if="thread.error"
                 variant="destructive"
                 class="cursor-pointer"
                 @click="thread.clearError"

@@ -1,7 +1,7 @@
 import { Head, InfiniteScroll, router } from '@inertiajs/react';
 import { Chat as ConverseChat } from '@laravel/converse-react';
 import type { ChatPayload, ChatRenderProps } from '@laravel/converse-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ApprovalCard } from '@/components/chat/approval-card';
 import { ChatMessage } from '@/components/chat/chat-message';
 import { PromptForm } from '@/components/chat/prompt-form';
@@ -77,6 +77,9 @@ function ChatBody({
     messages,
     streaming,
     error,
+    errorCode,
+    waitingUntil,
+    decisions,
     can,
     send,
     approve,
@@ -89,6 +92,7 @@ function ChatBody({
     infiniteScrollProps,
 }: ChatRenderProps) {
     const [isDeciding, setIsDeciding] = useState(false);
+    const secondsToWait = useSecondsUntil(waitingUntil);
 
     function decide(decision: Promise<void>): void {
         setIsDeciding(true);
@@ -96,7 +100,9 @@ function ChatBody({
     }
 
     const lastMessage = messages.at(-1);
-    const pendingApproval = can.approve ? lastMessage?.approvals[0] : undefined;
+    const pendingApproval = can.approve
+        ? lastMessage?.approvals.find(({ id }) => !decisions[id])
+        : undefined;
 
     return (
         <div className="mx-auto flex min-h-0 w-full flex-1 flex-col">
@@ -182,15 +188,25 @@ function ChatBody({
             )}
 
             <div className="mx-auto flex w-full max-w-2xl flex-col gap-2 px-6 pb-6">
-                {error && (
-                    <Alert
-                        variant="destructive"
-                        className="cursor-pointer"
-                        onClick={clearError}
-                    >
-                        <AlertTitle>Request failed</AlertTitle>
-                        <AlertDescription>{error}</AlertDescription>
+                {errorCode === 'rate_limited' && secondsToWait > 0 ? (
+                    <Alert>
+                        <AlertTitle>Slow down</AlertTitle>
+                        <AlertDescription>
+                            Your message sends in {secondsToWait}{' '}
+                            {secondsToWait === 1 ? 'second' : 'seconds'}.
+                        </AlertDescription>
                     </Alert>
+                ) : (
+                    error && (
+                        <Alert
+                            variant="destructive"
+                            className="cursor-pointer"
+                            onClick={clearError}
+                        >
+                            <AlertTitle>Request failed</AlertTitle>
+                            <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                    )
                 )}
                 <PromptForm
                     draft={composer.draft}
@@ -207,4 +223,25 @@ function ChatBody({
             </div>
         </div>
     );
+}
+
+/**
+ * The whole seconds left until the given time, ticking down once a second.
+ */
+function useSecondsUntil(until: number | null): number {
+    const [now, setNow] = useState(() => Date.now());
+
+    useEffect(() => {
+        if (until === null) {
+            return;
+        }
+
+        setNow(Date.now());
+
+        const timer = setInterval(() => setNow(Date.now()), 1000);
+
+        return () => clearInterval(timer);
+    }, [until]);
+
+    return until === null ? 0 : Math.max(0, Math.ceil((until - now) / 1000));
 }
