@@ -42,3 +42,5 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 bun.lock
+/composer.lock
+/package-lock.json
