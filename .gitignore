@@ -1,5 +1,2 @@
-/.phpunit.cache
-/vendor
-agents/web-chat/.codex/
 agents/web-chat-react/.codex/
 agents/web-chat-vue/.codex/
