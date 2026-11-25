@@ -9,7 +9,7 @@ Each folder is a complete Laravel application built on [Laravel Agent Kit](https
 | [daily-digest](daily-digest) | Posts a daily digest of what moved in Linear | Slack |
 | [social-writer](social-writer) | Drafts social posts in Typefully and manages the queue | Slack |
 | [marketing-bot](marketing-bot) | Drafts marketing work in Notion, Typefully, and Resend | Slack |
-| [github-maintainer](github-maintainer) | Reviews pull requests and turns tasks into draft pull requests | Slack |
+| [github-maintainer](github-maintainer) | Reviews pull requests and turns issues into draft pull requests | GitHub |
 | [api-contract-guardian](api-contract-guardian) | Finds drift between an API spec, its behavior, and its docs | Slack |
 | [browser-qa-runner](browser-qa-runner) | Walks user flows in a real browser and drafts bug reports | Slack |
 | [slack-agent](slack-agent) | Shows an agent and a handler together: chat, polls, summaries | Slack |
