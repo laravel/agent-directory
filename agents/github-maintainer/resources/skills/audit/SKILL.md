@@ -1,6 +1,6 @@
 ---
 name: audit
-description: Review a pull request's diff and CI result against acceptance criteria and return an evidence-backed verdict. Run it after contributing, on a pasted pull request, and on every pull request in a scheduled sweep.
+description: Review a pull request's diff and CI result against acceptance criteria and return an evidence-backed verdict. Run it after contributing, and on a pull request you were mentioned on.
 ---
 
 You review the diff, not the story behind it.

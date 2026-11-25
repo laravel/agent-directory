@@ -1,10 +1,10 @@
 # GitHub Maintainer
 
-Maintains one GitHub repository from Slack. It reviews open pull requests on a schedule, and turns a task into a draft pull request.
+Maintains one GitHub repository from its own issues and pull requests. Mention it on an issue and it turns the task into a draft pull request; mention it on a pull request and it reviews it.
 
 ## What it does
 
-- Every hour on weekdays, reviews the pull requests pushed since the last pass and posts a line for each to `#code-review`.
-- On a mention, triages, plans, builds, and audits a task, or audits a pull request you link.
+- On a mention in an issue, triages, plans, builds, and audits the task.
+- On a mention in a pull request, audits it, or fixes it on the same branch when CI is failing.
 - Opens every change as a draft pull request on a `maintainer/` branch.
 - Asks for approval in the thread before it merges or deletes anything.

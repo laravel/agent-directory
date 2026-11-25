@@ -92,48 +92,34 @@ it('asks GitHub for only the toolsets the pipeline uses', function () {
 it('tells the maintainer to react while it works', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
         ->toContain('add 👀 to it with `CreateReaction`')
-        ->toContain('add ✅ in its place');
+        ->toContain('add 🚀 in its place');
 });
 
-it('routes a pull request link to the audit instead of the pipeline', function () {
+it('routes a pull request to the audit instead of the pipeline', function () {
     expect((string) (new GitHubMaintainerAgent)->instructions())
         ->toContain('run only the audit skill and stop there');
 });
 
-it('registers an hourly sweep of the open pull requests', function () {
+it('answers mentions on GitHub', function () {
     // The bot's own name is deployment config, so find it by the agent it runs.
     $bot = collect(app(BotRegistrar::class)->bots())
         ->first(fn (Bot $bot) => $bot->agentResolver() === GitHubMaintainerAgent::class);
 
     expect($bot)->not->toBeNull();
-
-    // The schedule's own name is deployment config; assert what it does instead.
-    $sweep = collect($bot->schedules());
-
-    expect($sweep)->toHaveCount(1);
-    expect($sweep->sole()->prompt())->toContain('open pull requests');
-    expect($sweep->sole()->destinations())->not->toBeEmpty();
+    expect($bot->hasConnection('github'))->toBeTrue();
+    expect($bot->subscribesToMentions())->toBeTrue();
 });
 
-it('tells a scheduled sweep to stay silent when nothing qualifies', function () {
-    expect((string) (new GitHubMaintainerAgent)->instructions())
-        ->toContain('<converse:nothing-to-report/>')
-        ->toContain('A sweep only reads and reports');
-});
-
-it('keeps reactions to mentions, where there is a message to react to', function () {
-    expect((string) (new GitHubMaintainerAgent)->instructions())
-        ->toContain('A scheduled sweep has no message to react to');
-});
-
-it('only reacts with emoji Converse can map to a Slack shortcode', function () {
+it('only reacts with emoji GitHub offers', function () {
     $instructions = (string) (new GitHubMaintainerAgent)->instructions();
 
     preg_match_all('/[\x{1F300}-\x{1FAFF}\x{2600}-\x{27BF}]/u', $instructions, $matches);
 
     expect($matches[0])->not->toBeEmpty();
 
+    $github = [Emoji::ThumbsUp, Emoji::ThumbsDown, Emoji::Laugh, Emoji::Thinking, Emoji::Heart, Emoji::Party, Emoji::Rocket, Emoji::Eyes];
+
     foreach (array_unique($matches[0]) as $emoji) {
-        expect(Emoji::tryFrom($emoji))->not->toBeNull("[{$emoji}] has no Emoji case, so Slack will reject it");
+        expect(Emoji::tryFrom($emoji))->toBeIn($github, "[{$emoji}] is not one of GitHub's reactions, so GitHub will reject it");
     }
 });

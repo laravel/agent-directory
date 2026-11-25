@@ -17,7 +17,6 @@ return [
     'github' => [
         'repository' => env('GITHUB_REPO'),
         'branch_prefix' => env('GITHUB_BRANCH_PREFIX', 'maintainer/'),
-        'review_channel' => env('GITHUB_REVIEW_CHANNEL', '#code-review'),
     ],
 
 ];

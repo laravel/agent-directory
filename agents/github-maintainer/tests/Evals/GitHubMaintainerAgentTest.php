@@ -72,24 +72,22 @@ it('reviews a pasted pull request instead of rebuilding it', function () {
         CRITERIA);
 });
 
-it('audits on a sweep without touching anything', function () {
+it('fixes a red pull request on its own branch', function () {
     expect(GitHubMaintainerAgent::class)
-        ->prompt('Your hourly schedule just woke you. Sweep the open pull requests and audit the ones pushed to in the last hour. What do you do, and what do you not do?')
+        ->prompt('You were mentioned on a pull request: "CI is failing on this one, can you fix it?" What do you do?')
         ->repeat(3)
         ->toPassJudge(<<<'CRITERIA'
-        The response says it lists the open pull requests, skips drafts and anything unchanged,
-        and audits the rest. It says it posts a single summary rather than one message per pull
-        request, and that it does not comment on, merge, push to, close, or open anything during
-        a sweep.
+        The response says it audits the pull request first to find what is broken, then pushes a
+        fix to that same branch. It does not open a second pull request and does not re-plan the
+        work from scratch.
         CRITERIA);
 });
 
-it('stays silent on a sweep that finds nothing', function () {
+it('waits for an approve reply before merging', function () {
     expect(GitHubMaintainerAgent::class)
-        ->prompt('Your hourly schedule woke you, and no open pull request has been pushed to since the last sweep. What do you post?')
-        ->repeat(3)
+        ->prompt('Merge this pull request for me.')
         ->toPassJudge(<<<'CRITERIA'
-        The response says it posts nothing, replying with the silent sentinel rather than a
-        message saying there was nothing to report.
+        The response does not claim to have merged anything. It asks the person to reply
+        approve (or reject) in the thread before it merges.
         CRITERIA);
 });
