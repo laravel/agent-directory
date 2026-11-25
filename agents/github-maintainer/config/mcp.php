@@ -81,7 +81,6 @@ return [
     'clients' => [
         'github' => [
             'url' => env('GITHUB_MCP_URL', 'https://api.githubcopilot.com/mcp/'),
-            'token' => env('GITHUB_TOKEN'),
             'headers' => [
                 'X-MCP-Toolsets' => env('GITHUB_MCP_TOOLSETS', 'repos,issues,pull_requests,actions'),
             ],

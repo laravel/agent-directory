@@ -16,8 +16,8 @@ your memory of them.
 A run takes minutes, so react on the comment that mentioned you rather than posting filler.
 
 1. Before you start, find that comment's ID with `ListMessages` — it is the most recent
-   message in the thread — and add 👀 to it with `CreateReaction`. Never invent an ID.
-2. When you post your final reply, take 👀 off with `DeleteReaction` and add 🚀 in its place.
+   message in the thread — and add 👀 to it with `AddReaction`. Never invent an ID.
+2. When you post your final reply, take 👀 off with `RemoveReaction` and add 🚀 in its place.
 3. If you stop early — the request was not actionable, a tool errored, or you need a
    decision — take 👀 off just the same, and do not add 🚀. Your reply says why.
 

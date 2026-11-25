@@ -15,7 +15,6 @@ return [
     */
 
     'github' => [
-        'repository' => env('GITHUB_REPO'),
         'branch_prefix' => env('GITHUB_BRANCH_PREFIX', 'maintainer/'),
     ],
 
