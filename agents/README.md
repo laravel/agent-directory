@@ -1,6 +1,6 @@
 # Agent Examples
 
-Each folder is a complete Laravel application built on [Laravel Agent Kit](https://github.com/laravel/agent-kit). The agent lives in `app/Ai/Agents`, its tools in `app/Ai/Tools`, and `routes/bot.php` connects it to chat.
+Each folder is a complete Laravel application built on [Laravel Agent Kit](https://laravel.com/php/docs/agent-kit). The agent lives in `app/Ai/Agents`, its tools in `app/Ai/Tools`, and `routes/bot.php` connects it to chat.
 
 | Example | What it does | Talks to |
 | --- | --- | --- |

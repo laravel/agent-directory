@@ -1,6 +1,6 @@
 # Web Chat (Vue)
 
-A chat page for an agent, built with Vue, Inertia, and Laravel Converse.
+A chat page for an agent, built with Vue, Inertia, and [Laravel Converse](https://laravel.com/php/docs/converse).
 
 ## What it does
 

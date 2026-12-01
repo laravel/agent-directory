@@ -2,7 +2,7 @@
 
 ## Introduction
 
-This repository holds demo applications built on [Laravel Agent Kit](https://github.com/laravel/agent-kit).
+This repository holds demo applications built on [Laravel Agent Kit](https://laravel.com/php/docs/agent-kit).
 
 ## Demo Applications
 
