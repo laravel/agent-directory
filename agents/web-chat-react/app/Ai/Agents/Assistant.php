@@ -64,8 +64,14 @@ class Assistant implements Agent, Conversational, HasProviderOptions, HasSkills,
      */
     public function providerOptions(Lab|string $provider): array
     {
-        return [
-            'reasoning' => ['effort' => 'high', 'summary' => 'auto'],
-        ];
+        return match ($provider) {
+            Lab::Anthropic => [
+                'thinking' => ['type' => 'enabled', 'budget_tokens' => 4096],
+            ],
+            Lab::LaravelCloud => [],
+            default => [
+                'reasoning' => ['effort' => 'high', 'summary' => 'auto'],
+            ],
+        };
     }
 }
